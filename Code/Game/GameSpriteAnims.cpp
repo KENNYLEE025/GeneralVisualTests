@@ -78,18 +78,6 @@ void GameSpriteAnims::UpdateFromInput([[maybe_unused]] float deltaSeconds)
 	{
 		m_nonLoopSeconds = 0;
 	}
-	
-	if (g_engine->m_input->wasKeyJustPressed('D'))
-	{
-		m_commonFPSIndex++;
-		if (m_commonFPSIndex > 8)
-		{
-			m_commonFPSIndex = 0;
-		}
-		float startingFPS = m_commonFPSValues[m_commonFPSIndex];
-		ResetFrameCounter();
-		InitializeAnimationDefinitions(startingFPS);
-	}
 
 	if (g_engine->m_input->wasKeyJustPressed('A'))
 	{
@@ -97,6 +85,18 @@ void GameSpriteAnims::UpdateFromInput([[maybe_unused]] float deltaSeconds)
 		if (m_commonFPSIndex < 0)
 		{
 			m_commonFPSIndex = 7;
+		}
+		float startingFPS = m_commonFPSValues[m_commonFPSIndex];
+		ResetFrameCounter();
+		InitializeAnimationDefinitions(startingFPS);
+	}
+	
+	if (g_engine->m_input->wasKeyJustPressed('D'))
+	{
+		m_commonFPSIndex++;
+		if (m_commonFPSIndex > 8)
+		{
+			m_commonFPSIndex = 0;
 		}
 		float startingFPS = m_commonFPSValues[m_commonFPSIndex];
 		ResetFrameCounter();

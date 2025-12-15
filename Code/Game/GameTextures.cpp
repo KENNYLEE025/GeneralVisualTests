@@ -34,7 +34,7 @@ void GameTextures::InitializeTextures()
 //-------------------------------------------------------------------------
 void GameTextures::Update(float deltaSeconds)
 {
-	UpdateFromInput(deltaSeconds);
+	UpdateTexture(deltaSeconds);
 }
 
 //-------------------------------------------------------------------------
@@ -48,25 +48,54 @@ void GameTextures::Render() const
 	g_engine->m_renderer->EndCamera(*m_screenCamera);
 }
 
-void GameTextures::UpdateFromInput([[maybe_unused]] float deltaSeconds)
+//-------------------------------------------------------------------------
+void GameTextures::UpdateTexture([[maybe_unused]] float deltaSeconds)
 {
+	IntVec2 currentToNextCoords = GetCoordsFromIndex(m_spriteIndex);
+
+	if (g_engine->m_input->wasKeyJustPressed('S'))
+	{
+		currentToNextCoords.y += 1;
+	}
+	if (g_engine->m_input->wasKeyJustPressed('W'))
+	{
+		currentToNextCoords.y -= 1;
+	}
 	if (g_engine->m_input->wasKeyJustPressed('A'))
 	{
-		if ((m_spriteIndex - 1) < 0)
-		{
-			return;
-		}
-		m_spriteIndex--;
+		currentToNextCoords.x -= 1;
 	}
-
 	if (g_engine->m_input->wasKeyJustPressed('D'))
 	{
-		if ((m_spriteIndex + 1) == m_spriteSheet->GetNumSprites())
-		{
-			return;
-		}
-		m_spriteIndex++;
+		currentToNextCoords.x += 1;
 	}
+
+	if (currentToNextCoords.x < 0 || currentToNextCoords.x >= m_spriteSheet->GetSpritesPerRow())
+	{
+		return;
+	}
+
+	if (currentToNextCoords.y < 0 || currentToNextCoords.y >= m_spriteSheet->GetSpritesPerColumn())
+	{
+		return;
+	}
+	
+	m_spriteIndex = GetIndexFromCoords(currentToNextCoords);
+}
+
+//-------------------------------------------------------------------------
+IntVec2 GameTextures::GetCoordsFromIndex(int index)
+{
+	int xCoord = index % m_spriteSheet->GetSpritesPerRow();
+	int yCoord = index / m_spriteSheet->GetSpritesPerRow();
+	return IntVec2(xCoord, yCoord);
+}
+
+//-------------------------------------------------------------------------
+int GameTextures::GetIndexFromCoords(IntVec2 coords)
+{
+	int index = coords.y * m_spriteSheet->GetSpritesPerRow() + coords.x;
+	return index;
 }
 
 //-------------------------------------------------------------------------
@@ -95,15 +124,19 @@ void GameTextures::RenderTextures() const
 	g_engine->m_renderer->BindTexture(&m_spriteSheet->GetTexture());
 	g_engine->m_renderer->DrawVertexArray((int)referenceSpriteVerts.size(), referenceSpriteVerts.data());
 
-
+	// Captions
 	std::vector<Vertex> captionVerts;
 	float const textSize = 20.f;
 	Vec2 const textOffset = Vec2(-450.f, -200.f);
 	Vec2 const textPosition = Vec2((SCREEN_SIZE_X / 2.f) + textOffset.x, (SCREEN_SIZE_Y / 2.f) + textOffset.y);
 	IntVec2 spriteCoords = IntVec2(m_spriteIndex % m_spriteSheet->GetSpritesPerRow(), m_spriteIndex / m_spriteSheet->GetSpritesPerRow());
 	
+	Vec2 uvMins = m_spriteSheet->GetUVsForSprite(m_spriteIndex).m_mins;
+	Vec2 uvMaxs = m_spriteSheet->GetUVsForSprite(m_spriteIndex).m_maxs;
+
 	AddVertsForTextTriangles2D(captionVerts, Stringf("Sprite Coordinates (starting from top left to bottom right): %i, %i", spriteCoords.x, spriteCoords.y), textPosition, textSize, Rgba8::WHITE);
-	
+	AddVertsForTextTriangles2D(captionVerts, Stringf("Sprite UVs: (%.5f, %.5f), (%.5f, %.5f)", uvMins.x, uvMins.y, uvMaxs.x, uvMaxs.y), textPosition - Vec2(0.f, textSize + 20.f), textSize, Rgba8::WHITE);
+
 	g_engine->m_renderer->BindTexture(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)captionVerts.size(), captionVerts.data());
 }
@@ -114,10 +147,9 @@ void GameTextures::RenderUI() const
 	std::vector<Vertex> uiTextVerts;
 	float const fontSize = 20.f;
 
-	AddVertsForTextTriangles2D(uiTextVerts, "Visual Test: Game Textures and Spritesheets", Vec2(20.f, 770.f), fontSize, Rgba8::CYAN);
+	AddVertsForTextTriangles2D(uiTextVerts, "GameMode: Game Textures and Spritesheets", Vec2(20.f, 770.f), fontSize, Rgba8::CYAN);
 	AddVertsForTextTriangles2D(uiTextVerts, "F6/F7 for Prev/Next: Switch GameMode", Vec2(20.f, 740.f), fontSize, Rgba8(0, 255, 0, 127));
-	AddVertsForTextTriangles2D(uiTextVerts, "A/D: Next/Previous Sprite of SpriteSheet", Vec2(20.f, 680.f), fontSize, Rgba8(0, 255, 0, 127));
-
+	AddVertsForTextTriangles2D(uiTextVerts, "WASD: Change Sprite of SpriteSheet", Vec2(20.f, 680.f), fontSize, Rgba8(0, 255, 0, 127));
 
 	g_engine->m_renderer->BindTexture(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)uiTextVerts.size(), uiTextVerts.data());

@@ -4,7 +4,7 @@
 #include "Engine/Renderer/SpriteSheet.hpp"
 #include "Engine/Renderer/Texture.hpp"
 
-
+//-------------------------------------------------------------------------
 class GameTextures : public Game
 {
 public:
@@ -14,7 +14,10 @@ public:
 	void InitializeTextures();
 
 	void Update(float deltaSeconds) override;
-	void UpdateFromInput(float deltaSeconds);
+	void UpdateTexture(float deltaSeconds);
+
+	IntVec2 GetCoordsFromIndex(int index);
+	int GetIndexFromCoords(IntVec2 coords);
 
 	void Render() const override;
 	void RenderTextures() const;

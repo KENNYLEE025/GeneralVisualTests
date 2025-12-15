@@ -5,8 +5,7 @@
 #include "Engine/Renderer/SpriteSheet.hpp"
 #include "Engine/Renderer/SpriteAnimDefinition.hpp"
 
-
-
+//-------------------------------------------------------------------------
 class GameSpriteAnims : public Game
 {
 public:
@@ -27,7 +26,6 @@ public:
 	
 	AABB2	GetAdjustedFrameBox(AABB2 const& box, Vec2 const& offset) const;
 
-
 protected: 
 	Texture*				m_texture			= nullptr;
 	SpriteSheet*			m_spritesheet		= nullptr;
@@ -44,5 +42,3 @@ private:
 	const float				m_commonFPSValues[8] = {1.f, 2.f, 5.f, 10.f, 24.f, 30.f, 60.f, 120.f};
 	int						m_commonFPSIndex	 = 4;
 };
-
-
