@@ -4,6 +4,7 @@
 #include "Engine/Renderer/SpriteSheet.hpp"
 #include "Engine/Renderer/Texture.hpp"
 
+
 class GameTextures : public Game
 {
 public:
@@ -13,11 +14,16 @@ public:
 	void InitializeTextures();
 
 	void Update(float deltaSeconds) override;
+	void UpdateFromInput(float deltaSeconds);
 
 	void Render() const override;
+	void RenderTextures() const;
 	void RenderUI() const override;
 
 protected:
 	Texture* m_texture = nullptr;
 	SpriteSheet* m_spriteSheet = nullptr;
+
+private:
+	int m_spriteIndex = 0;
 };

@@ -22,6 +22,7 @@ GameSpriteAnims::~GameSpriteAnims()
 	m_spritesheet = nullptr;
 }
 
+//-------------------------------------------------------------------------
 void GameSpriteAnims::InitializeAnimationDefinitions(float fps)
 {
 	int lastIndex			= m_spritesheet->GetNumSprites() - 1;
@@ -78,7 +79,7 @@ void GameSpriteAnims::UpdateFromInput([[maybe_unused]] float deltaSeconds)
 		m_nonLoopSeconds = 0;
 	}
 	
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_UPARROW))
+	if (g_engine->m_input->wasKeyJustPressed('D'))
 	{
 		m_commonFPSIndex++;
 		if (m_commonFPSIndex > 8)
@@ -89,7 +90,8 @@ void GameSpriteAnims::UpdateFromInput([[maybe_unused]] float deltaSeconds)
 		ResetFrameCounter();
 		InitializeAnimationDefinitions(startingFPS);
 	}
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_DOWNARROW))
+
+	if (g_engine->m_input->wasKeyJustPressed('A'))
 	{
 		m_commonFPSIndex--;
 		if (m_commonFPSIndex < 0)
@@ -121,33 +123,33 @@ void GameSpriteAnims::RenderAnimations() const
 	SpriteDefinition const& defLoop = m_animationLoop->GetSpriteDefAtTime(m_loopSeconds);
 	SpriteDefinition const& defPing = m_animationPingPong->GetSpriteDefAtTime(m_loopSeconds);
 
-	Vec2 onceBoxStartPos = Vec2(300.f, 300.f);
-	Vec2 pingBoxStartPos = Vec2(700.f, 300.f);
-	Vec2 loopBoxStartPos = Vec2(1100.f, 300.f);
-	Vec2 boxScale = Vec2(200.f, 200.f);
+	Vec2 const onceBoxStartPos = Vec2(300.f, 300.f);
+	Vec2 const pingBoxStartPos = Vec2(700.f, 300.f);
+	Vec2 const loopBoxStartPos = Vec2(1100.f, 300.f);
+	Vec2 const boxScale = Vec2(200.f, 200.f);
 
 	std::vector<Vertex> spriteVerts;
 	
-	AABB2 onceBox = AABB2(onceBoxStartPos, onceBoxStartPos + boxScale);
-	AABB2 pingBox = AABB2(pingBoxStartPos, pingBoxStartPos + boxScale);
-	AABB2 loopBox = AABB2(loopBoxStartPos, loopBoxStartPos + boxScale);
+	AABB2 const onceBox = AABB2(onceBoxStartPos, onceBoxStartPos + boxScale);
+	AABB2 const pingBox = AABB2(pingBoxStartPos, pingBoxStartPos + boxScale);
+	AABB2 const loopBox = AABB2(loopBoxStartPos, loopBoxStartPos + boxScale);
 
 	AddVertsForAABB2D(spriteVerts, onceBox, Rgba8::WHITE, defOnce.m_UVs);
 	AddVertsForAABB2D(spriteVerts, pingBox, Rgba8::WHITE, defPing.m_UVs);
 	AddVertsForAABB2D(spriteVerts, loopBox, Rgba8::WHITE, defLoop.m_UVs);
 
-	Vec2 outerBoxOffset = Vec2(25.f, 25.f);
-	Vec2 innerBoxOffset = Vec2(50.f, 50.f);
+	Vec2 const outerBoxOffset = Vec2(25.f, 25.f);
+	Vec2 const innerBoxOffset = Vec2(50.f, 50.f);
 
 	std::vector<Vertex> boxOutlineVerts;
-	AABB2 onceOuterFrame = GetAdjustedFrameBox(onceBox, outerBoxOffset);
-	AABB2 onceInnerFrame = GetAdjustedFrameBox(onceBox, innerBoxOffset);
-				   		   
-	AABB2 pingOuterFrame = GetAdjustedFrameBox(pingBox, outerBoxOffset);
-	AABB2 pingInnerFrame = GetAdjustedFrameBox(pingBox, innerBoxOffset);
-				   		   
-	AABB2 loopOuterFrame = GetAdjustedFrameBox(loopBox, outerBoxOffset);
-	AABB2 loopInnerFrame = GetAdjustedFrameBox(loopBox, innerBoxOffset);
+	AABB2 const onceOuterFrame = GetAdjustedFrameBox(onceBox, outerBoxOffset);
+	AABB2 const onceInnerFrame = GetAdjustedFrameBox(onceBox, innerBoxOffset);
+			   		   
+	AABB2 const pingOuterFrame = GetAdjustedFrameBox(pingBox, outerBoxOffset);
+	AABB2 const pingInnerFrame = GetAdjustedFrameBox(pingBox, innerBoxOffset);
+			  		   
+	AABB2 const loopOuterFrame = GetAdjustedFrameBox(loopBox, outerBoxOffset);
+	AABB2 const loopInnerFrame = GetAdjustedFrameBox(loopBox, innerBoxOffset);
 
 	AddVertsForAABB2D(boxOutlineVerts, onceInnerFrame, Rgba8::WHITE);
 	AddVertsForAABB2D(boxOutlineVerts, pingInnerFrame, Rgba8::WHITE);
@@ -156,8 +158,8 @@ void GameSpriteAnims::RenderAnimations() const
 	AddVertsForAABB2D(boxOutlineVerts, pingOuterFrame, Rgba8::BLACK);
 	AddVertsForAABB2D(boxOutlineVerts, loopOuterFrame, Rgba8::BLACK);
 
-	Vec2 captionTextOffset = Vec2(0.f, 100.f);
-	float cellHeight = 15.f;
+	Vec2 const captionTextOffset = Vec2(0.f, 100.f);
+	float const cellHeight = 15.f;
 	std::vector<Vertex> captionVerts;
 	
 	AddVertsForTextTriangles2D(captionVerts, "Playback: Once", onceBoxStartPos - captionTextOffset, cellHeight, Rgba8::WHITE);
@@ -173,7 +175,6 @@ void GameSpriteAnims::RenderAnimations() const
 
 	g_engine->m_renderer->BindTexture(&m_spritesheet->GetTexture());
 	g_engine->m_renderer->DrawVertexArray((int)spriteVerts.size(), spriteVerts.data());
-
 }
 
 //-------------------------------------------------------------------------
@@ -186,12 +187,12 @@ AABB2 GameSpriteAnims::GetAdjustedFrameBox(AABB2 const& box, Vec2 const& offset)
 void GameSpriteAnims::RenderUI() const
 {
 	std::vector<Vertex> uiTextVerts;
-	float fontSize = 20.f;
+	float const fontSize = 20.f;
 
 	AddVertsForTextTriangles2D(uiTextVerts, "GameMode: Game Sprite Animations", Vec2(20.f, 770.f), fontSize, Rgba8::CYAN);
 	AddVertsForTextTriangles2D(uiTextVerts, "F6/F7 for Prev/Next: Switch GameMode", Vec2(20.f, 740.f), fontSize, Rgba8(0, 255, 0, 127));
 	AddVertsForTextTriangles2D(uiTextVerts, "R: Reset Animation for ONCE playback", Vec2(20.f, 710.f), fontSize, Rgba8(0, 255, 0, 127));
-	AddVertsForTextTriangles2D(uiTextVerts, "UP/DOWN ARROW: Increase/Decrease FPS", Vec2(20.f, 680.f), fontSize, Rgba8(0, 255, 0, 127));
+	AddVertsForTextTriangles2D(uiTextVerts, "A/D: Increase/Decrease FPS", Vec2(20.f, 680.f), fontSize, Rgba8(0, 255, 0, 127));
 
 	g_engine->m_renderer->BindTexture(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)uiTextVerts.size(), uiTextVerts.data());
