@@ -53,33 +53,39 @@ void GameTextures::UpdateTexture([[maybe_unused]] float deltaSeconds)
 {
 	IntVec2 currentToNextCoords = GetCoordsFromIndex(m_spriteIndex);
 
+	bool keyPressed = false;
+	// Get keyboard input in preparation to move the next texture
 	if (g_engine->m_input->wasKeyJustPressed('S'))
 	{
 		currentToNextCoords.y += 1;
+		keyPressed = true;
 	}
 	if (g_engine->m_input->wasKeyJustPressed('W'))
 	{
 		currentToNextCoords.y -= 1;
+		keyPressed = true;
 	}
 	if (g_engine->m_input->wasKeyJustPressed('A'))
 	{
 		currentToNextCoords.x -= 1;
+		keyPressed = true;
 	}
 	if (g_engine->m_input->wasKeyJustPressed('D'))
 	{
 		currentToNextCoords.x += 1;
+		keyPressed = true;
 	}
 
-	if (currentToNextCoords.x < 0 || currentToNextCoords.x >= m_spriteSheet->GetSpritesPerRow())
+	if (!keyPressed)
 	{
 		return;
 	}
 
-	if (currentToNextCoords.y < 0 || currentToNextCoords.y >= m_spriteSheet->GetSpritesPerColumn())
+	if (!IsCoordsInBounds(currentToNextCoords))
 	{
 		return;
 	}
-	
+
 	m_spriteIndex = GetIndexFromCoords(currentToNextCoords);
 }
 
@@ -96,6 +102,13 @@ int GameTextures::GetIndexFromCoords(IntVec2 coords)
 {
 	int index = coords.y * m_spriteSheet->GetSpritesPerRow() + coords.x;
 	return index;
+}
+
+//-------------------------------------------------------------------------
+bool GameTextures::IsCoordsInBounds(IntVec2 coords)
+{
+	return (coords.x >= 0 && coords.x <= (m_spriteSheet->GetSpritesPerRow() - 1)
+		&& coords.y >= 0 && coords.y <= (m_spriteSheet->GetSpritesPerColumn() - 1));
 }
 
 //-------------------------------------------------------------------------
