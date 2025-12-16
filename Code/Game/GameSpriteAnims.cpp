@@ -18,6 +18,9 @@ GameSpriteAnims::GameSpriteAnims()
 //-------------------------------------------------------------------------
 GameSpriteAnims::~GameSpriteAnims()
 {
+	delete& m_texture;
+	m_texture = nullptr;
+
 	delete m_spritesheet;
 	m_spritesheet = nullptr;
 }

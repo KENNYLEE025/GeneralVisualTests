@@ -20,8 +20,8 @@ public:
 	void RenderTextures() const;
 	void RenderUI() const override;
 
-	IntVec2 GetCoordsFromIndex(int index);
-	int GetIndexFromCoords(IntVec2 coords);
+	IntVec2 GetCoordsFromIndex(int index) const;
+	int GetIndexFromCoords(IntVec2 coords) const;
 	bool IsCoordsInBounds(IntVec2 coords);
 
 protected:

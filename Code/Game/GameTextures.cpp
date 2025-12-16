@@ -52,17 +52,18 @@ void GameTextures::Render() const
 void GameTextures::UpdateTexture([[maybe_unused]] float deltaSeconds)
 {
 	IntVec2 currentToNextCoords = GetCoordsFromIndex(m_spriteIndex);
-
 	bool keyPressed = false;
+
 	// Get keyboard input in preparation to move the next texture
-	if (g_engine->m_input->wasKeyJustPressed('S'))
-	{
-		currentToNextCoords.y += 1;
-		keyPressed = true;
-	}
+	// y coord movement is reversed
 	if (g_engine->m_input->wasKeyJustPressed('W'))
 	{
 		currentToNextCoords.y -= 1;
+		keyPressed = true;
+	}
+	if (g_engine->m_input->wasKeyJustPressed('S'))
+	{
+		currentToNextCoords.y += 1;
 		keyPressed = true;
 	}
 	if (g_engine->m_input->wasKeyJustPressed('A'))
@@ -90,7 +91,7 @@ void GameTextures::UpdateTexture([[maybe_unused]] float deltaSeconds)
 }
 
 //-------------------------------------------------------------------------
-IntVec2 GameTextures::GetCoordsFromIndex(int index)
+IntVec2 GameTextures::GetCoordsFromIndex(int index) const
 {
 	int xCoord = index % m_spriteSheet->GetSpritesPerRow();
 	int yCoord = index / m_spriteSheet->GetSpritesPerRow();
@@ -98,7 +99,7 @@ IntVec2 GameTextures::GetCoordsFromIndex(int index)
 }
 
 //-------------------------------------------------------------------------
-int GameTextures::GetIndexFromCoords(IntVec2 coords)
+int GameTextures::GetIndexFromCoords(IntVec2 coords) const
 {
 	int index = coords.y * m_spriteSheet->GetSpritesPerRow() + coords.x;
 	return index;
@@ -114,6 +115,7 @@ bool GameTextures::IsCoordsInBounds(IntVec2 coords)
 //-------------------------------------------------------------------------
 void GameTextures::RenderTextures() const
 {
+	//---------------------------------------------------------------------
 	// Single Tile Rendering Positions
 	std::vector<Vertex> textureVerts;
 	float const centerOffset = 100.f;
@@ -125,6 +127,7 @@ void GameTextures::RenderTextures() const
 	g_engine->m_renderer->BindTexture(&m_spriteSheet->GetTexture());
 	g_engine->m_renderer->DrawVertexArray((int)textureVerts.size(), textureVerts.data());
 
+	//---------------------------------------------------------------------
 	// SpriteSheet Rendering Position
 	std::vector<Vertex> referenceSpriteVerts;
 	float const referenceSpriteOffset = 500.f;
@@ -137,6 +140,33 @@ void GameTextures::RenderTextures() const
 	g_engine->m_renderer->BindTexture(&m_spriteSheet->GetTexture());
 	g_engine->m_renderer->DrawVertexArray((int)referenceSpriteVerts.size(), referenceSpriteVerts.data());
 
+	//---------------------------------------------------------------------
+	// SpriteSheet Highlighted UVs
+	std::vector<Vertex> highlightedBoxVerts;
+	
+	float const spriteBoxX = static_cast<float>(referenceSpriteSize / m_spriteSheet->GetSpritesPerRow());
+	float const spriteBoxY = static_cast<float>(referenceSpriteSize / m_spriteSheet->GetSpritesPerColumn());
+	
+	// Calculate number of rows and columns
+	float xSpriteSize = referenceSpriteSize / static_cast<float>(m_spriteSheet->GetSpritesPerColumn());
+	float ySpriteSize = referenceSpriteSize / static_cast<float>(m_spriteSheet->GetSpritesPerRow());
+	
+	// Get current spritesheet index and calculate selected sprite
+	IntVec2 spriteSheetCoords = GetCoordsFromIndex(m_spriteIndex);
+
+	float xBottomLeftHighlightedBox = bottomLeftSpriteStartPosition.x + static_cast<float>(spriteSheetCoords.x) * xSpriteSize;
+	float yBottomLeftHighlightedBox = topRightReferenceSpritePosition.y - static_cast<float>(spriteSheetCoords.y) * ySpriteSize - ySpriteSize;
+
+	float xTopRightHighlightedBox = xBottomLeftHighlightedBox + xSpriteSize;
+	float yTopRightHighlightedBox = yBottomLeftHighlightedBox + ySpriteSize;
+
+	AABB2 highlightedBox = AABB2(xBottomLeftHighlightedBox, yBottomLeftHighlightedBox, xTopRightHighlightedBox, yTopRightHighlightedBox);
+	AddVertsForAABB2D(highlightedBoxVerts, highlightedBox, Rgba8(0, 127, 0, 127));
+
+	g_engine->m_renderer->BindTexture(nullptr);
+	g_engine->m_renderer->DrawVertexArray((int)highlightedBoxVerts.size(), highlightedBoxVerts.data());
+
+	//---------------------------------------------------------------------
 	// Captions
 	std::vector<Vertex> captionVerts;
 	float const textSize = 20.f;
@@ -148,6 +178,7 @@ void GameTextures::RenderTextures() const
 	Vec2 uvMaxs = m_spriteSheet->GetUVsForSprite(m_spriteIndex).m_maxs;
 
 	AddVertsForTextTriangles2D(captionVerts, Stringf("Sprite Coordinates (starting from top left to bottom right): %i, %i", spriteCoords.x, spriteCoords.y), textPosition, textSize, Rgba8::WHITE);
+	AddVertsForTextTriangles2D(captionVerts, Stringf("Sprite Index: %i", m_spriteIndex), textPosition - Vec2(0.f, textSize), textSize, Rgba8::WHITE);
 	AddVertsForTextTriangles2D(captionVerts, Stringf("Sprite UVs: (%.5f, %.5f), (%.5f, %.5f)", uvMins.x, uvMins.y, uvMaxs.x, uvMaxs.y), textPosition - Vec2(0.f, textSize + 20.f), textSize, Rgba8::WHITE);
 
 	g_engine->m_renderer->BindTexture(nullptr);
