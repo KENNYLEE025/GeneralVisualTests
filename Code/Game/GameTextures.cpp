@@ -143,10 +143,7 @@ void GameTextures::RenderTextures() const
 	//---------------------------------------------------------------------
 	// SpriteSheet Highlighted UVs
 	std::vector<Vertex> highlightedBoxVerts;
-	
-	float const spriteBoxX = static_cast<float>(referenceSpriteSize / m_spriteSheet->GetSpritesPerRow());
-	float const spriteBoxY = static_cast<float>(referenceSpriteSize / m_spriteSheet->GetSpritesPerColumn());
-	
+
 	// Calculate number of rows and columns
 	float xSpriteSize = referenceSpriteSize / static_cast<float>(m_spriteSheet->GetSpritesPerColumn());
 	float ySpriteSize = referenceSpriteSize / static_cast<float>(m_spriteSheet->GetSpritesPerRow());
@@ -193,7 +190,7 @@ void GameTextures::RenderUI() const
 
 	AddVertsForTextTriangles2D(uiTextVerts, "GameMode: Game Textures and Spritesheets", Vec2(20.f, 770.f), fontSize, Rgba8::CYAN);
 	AddVertsForTextTriangles2D(uiTextVerts, "F6/F7 for Prev/Next: Switch GameMode", Vec2(20.f, 740.f), fontSize, Rgba8(0, 255, 0, 127));
-	AddVertsForTextTriangles2D(uiTextVerts, "WASD: Change Sprite of SpriteSheet", Vec2(20.f, 680.f), fontSize, Rgba8(0, 255, 0, 127));
+	AddVertsForTextTriangles2D(uiTextVerts, "WASD: Change Sprite of SpriteSheet", Vec2(20.f, 710.f), fontSize, Rgba8(0, 255, 0, 127));
 
 	g_engine->m_renderer->BindTexture(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)uiTextVerts.size(), uiTextVerts.data());
