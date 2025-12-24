@@ -23,7 +23,6 @@ void GameTextBox::InitializeTextBox()
 	
 	m_mode = SHRINK_TO_FIT;
 	m_textAlignment = Vec2(0.f, 1.f);
-
 	m_text = "This is a test";
 }
 
@@ -32,9 +31,6 @@ void GameTextBox::InitializeTextures()
 {
 	m_font = g_engine->m_renderer->CreateOrGetBitmapFont("Data/Fonts/SquirrelFixedFont");
 }
-
-//-----------------------------------------------------------------------------------------------
-
 
 //-----------------------------------------------------------------------------------------------
 GameTextBox::~GameTextBox()
@@ -49,55 +45,37 @@ void GameTextBox::Update(float deltaSeconds)
 	UpdateTextBoxPositionFromInput(deltaSeconds);
 }
 
-
 //-----------------------------------------------------------------------------------------------
 void GameTextBox::UpdateTextBoxPositionFromInput([[maybe_unused]] float deltaSeconds)
 { 
-	// WASD: Move bottom left corner of text box
-	if (g_engine->m_input->isKeyDown('W'))
-	{
-		m_bottomLeftTextBoxCorner.y += TEXTBOX_MOVE_SPEED * deltaSeconds;
-	}
-	if (g_engine->m_input->isKeyDown('S'))
-	{
-		m_bottomLeftTextBoxCorner.y -= TEXTBOX_MOVE_SPEED * deltaSeconds;
-	}
-	if (g_engine->m_input->isKeyDown('A'))
-	{
-		m_bottomLeftTextBoxCorner.x -= TEXTBOX_MOVE_SPEED * deltaSeconds;
-	}
-	if (g_engine->m_input->isKeyDown('D'))
-	{
-		m_bottomLeftTextBoxCorner.x += TEXTBOX_MOVE_SPEED * deltaSeconds;
-	}
-	
-	// IJKL: Move top right corner of text box
-	if (g_engine->m_input->isKeyDown('I'))
-	{
-		m_topRightTextBoxCorner.y += TEXTBOX_MOVE_SPEED * deltaSeconds;
-	}
-	if (g_engine->m_input->isKeyDown('K'))
-	{
-		m_topRightTextBoxCorner.y -= TEXTBOX_MOVE_SPEED * deltaSeconds;
+	// WASD - Bottom Left Point of Textbox to be moved
+	bool canBottomLeftPointMoveUp		= g_engine->m_input->isKeyDown('W') && !IsTextBoxTooSmall(m_bottomLeftTextBoxCorner.y, m_topRightTextBoxCorner.y);
+	bool canBottomLeftPointMoveRight	= g_engine->m_input->isKeyDown('D') && !IsTextBoxTooSmall(m_bottomLeftTextBoxCorner.x, m_topRightTextBoxCorner.x);
+	bool canBottomLeftPointMoveLeft		= g_engine->m_input->isKeyDown('A');
+	bool canBottomLeftPointMoveDown		= g_engine->m_input->isKeyDown('S');
 
-	}
-	if (g_engine->m_input->isKeyDown('J'))
-	{
-		m_topRightTextBoxCorner.x -= TEXTBOX_MOVE_SPEED * deltaSeconds;
-	}
-	if (g_engine->m_input->isKeyDown('L'))
-	{
-		m_topRightTextBoxCorner.x += TEXTBOX_MOVE_SPEED * deltaSeconds;
-	}
+	if (canBottomLeftPointMoveLeft)		m_bottomLeftTextBoxCorner.x -= TEXTBOX_MOVE_SPEED * deltaSeconds;
+	if (canBottomLeftPointMoveRight)	m_bottomLeftTextBoxCorner.x += TEXTBOX_MOVE_SPEED * deltaSeconds;
+	if (canBottomLeftPointMoveUp)		m_bottomLeftTextBoxCorner.y += TEXTBOX_MOVE_SPEED * deltaSeconds;
+	if (canBottomLeftPointMoveDown)		m_bottomLeftTextBoxCorner.y -= TEXTBOX_MOVE_SPEED * deltaSeconds;
+
+	// IJKL - Top Right Point of Textbox to be moved
+	bool canTopRightPointMoveUp			= g_engine->m_input->isKeyDown('I');
+	bool canTopRightPointMoveRight		= g_engine->m_input->isKeyDown('L');
+	bool canTopRightPointMoveLeft		= g_engine->m_input->isKeyDown('J') && !IsTextBoxTooSmall(m_bottomLeftTextBoxCorner.x, m_topRightTextBoxCorner.x);
+	bool canTopRightPointMoveDown		= g_engine->m_input->isKeyDown('K') && !IsTextBoxTooSmall(m_bottomLeftTextBoxCorner.y, m_topRightTextBoxCorner.y);
+		
+	if (canTopRightPointMoveLeft)		m_topRightTextBoxCorner.x -= TEXTBOX_MOVE_SPEED * deltaSeconds;
+	if (canTopRightPointMoveRight)		m_topRightTextBoxCorner.x += TEXTBOX_MOVE_SPEED * deltaSeconds;
+	if (canTopRightPointMoveUp)			m_topRightTextBoxCorner.y += TEXTBOX_MOVE_SPEED * deltaSeconds;
+	if (canTopRightPointMoveDown)		m_topRightTextBoxCorner.y -= TEXTBOX_MOVE_SPEED * deltaSeconds;
+
 }
 
 //-----------------------------------------------------------------------------------------------
-void GameTextBox::ClampTextBox()
+bool GameTextBox::IsTextBoxTooSmall(float bottomLeftSideAxis, float topRightSideAxis)
 {
-	if (m_topRightTextBoxCorner.x - m_bottomLeftTextBoxCorner.x <= MIN_TEXTBOX_SIZE)
-	{
-
-	}
+	return topRightSideAxis - bottomLeftSideAxis <= MIN_TEXTBOX_SIZE;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -165,7 +143,7 @@ void GameTextBox::RenderUI() const
 	std::vector<Vertex> uiTextVerts;
 	float const fontSize = 20.f;
 
-	AddVertsForTextTriangles2D(uiTextVerts, "GameMode: Text Box Simulation", Vec2(20.f, 770.f), fontSize, Rgba8::CYAN);
+	AddVertsForTextTriangles2D(uiTextVerts, "GameMode: Game Text Box Simulation", Vec2(20.f, 770.f), fontSize, Rgba8::CYAN);
 	AddVertsForTextTriangles2D(uiTextVerts, "F6/F7 for Prev/Next: Switch GameMode", Vec2(20.f, 740.f), fontSize, Rgba8(0, 255, 0, 127));
 	AddVertsForTextTriangles2D(uiTextVerts, "WASD: Move Bottom Left Textbox Point", Vec2(20.f, 710.f), fontSize, Rgba8(0, 255, 0, 127));
 	AddVertsForTextTriangles2D(uiTextVerts, "IJKL: Move Top Right of Textbox Point", Vec2(20.f, 680.f), fontSize, Rgba8(0, 255, 0, 127));

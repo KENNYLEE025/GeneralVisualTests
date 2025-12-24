@@ -17,8 +17,7 @@ public:
 
 	void Update(float deltaSeconds) override;
 	void UpdateTextBoxPositionFromInput(float deltaSeconds);
-	void ClampTextBox();
-
+	bool IsTextBoxTooSmall(float bottomLeftSideAxis, float topRightSideAxis);
 
 	void Render() const override;
 	void RenderUI() const override;

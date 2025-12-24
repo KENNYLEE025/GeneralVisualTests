@@ -119,8 +119,8 @@ void GameTextures::RenderTextures() const
 	// Single Tile Rendering Positions
 	std::vector<Vertex> textureVerts;
 	float const centerOffset = 100.f;
-	Vec2 const bottomLeftBoxCoords = Vec2((SCREEN_SIZE_X / 2.f) - centerOffset, (SCREEN_SIZE_Y / 2.f) - centerOffset);
-	Vec2 const topRightBoxCoords = Vec2((SCREEN_SIZE_X / 2.f) + centerOffset, (SCREEN_SIZE_Y / 2.f) + centerOffset);
+	Vec2 const bottomLeftBoxCoords = Vec2(SCREEN_CENTER_X - centerOffset, SCREEN_CENTER_Y - centerOffset);
+	Vec2 const topRightBoxCoords = Vec2(SCREEN_CENTER_X + centerOffset, SCREEN_CENTER_Y + centerOffset);
 	AABB2 const textureBox = AABB2(bottomLeftBoxCoords, topRightBoxCoords);
 	AddVertsForAABB2D(textureVerts, textureBox, Rgba8::WHITE, m_spriteSheet->GetUVsForSprite(m_spriteIndex));
 
