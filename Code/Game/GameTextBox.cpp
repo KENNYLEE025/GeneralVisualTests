@@ -43,6 +43,7 @@ GameTextBox::~GameTextBox()
 void GameTextBox::Update(float deltaSeconds)
 {
 	UpdateTextBoxPositionFromInput(deltaSeconds);
+	UpdateGameMode();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -73,6 +74,19 @@ void GameTextBox::UpdateTextBoxPositionFromInput([[maybe_unused]] float deltaSec
 }
 
 //-----------------------------------------------------------------------------------------------
+void GameTextBox::UpdateGameMode()
+{
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_RIGHTARROW))
+	{
+		m_mode = static_cast<TextBoxMode>((m_mode + NUM_TEXTBOX_MODES + 1) % NUM_TEXTBOX_MODES);
+	}
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_LEFTARROW))
+	{
+		m_mode = static_cast<TextBoxMode>((m_mode + NUM_TEXTBOX_MODES - 1) % NUM_TEXTBOX_MODES);
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
 bool GameTextBox::IsTextBoxTooSmall(float bottomLeftSideAxis, float topRightSideAxis)
 {
 	return topRightSideAxis - bottomLeftSideAxis <= MIN_TEXTBOX_SIZE;
@@ -85,6 +99,7 @@ void GameTextBox::Render() const
 
 	RenderMovableTextBox();
 	RenderMovablePoints();
+	RenderTextBoxDebug();
 	RenderUI();
 
 	g_engine->m_renderer->EndCamera(*m_screenCamera);
@@ -102,6 +117,25 @@ void GameTextBox::RenderMovablePoints() const
 
 	g_engine->m_renderer->BindTexture(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)textBoxPointVerts.size(), textBoxPointVerts.data());
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameTextBox::RenderTextBoxDebug() const
+{
+	std::vector<Vertex> debugVerts;
+	float fontSize = 20.f;
+	std::string modeName;
+
+	switch (m_mode)
+	{
+	case SHRINK_TO_FIT:		modeName = "SHRINK TO FIT";		break;
+	case OVERRUN:			modeName = "OVERRUN";			break;
+	}
+
+	AddVertsForTextTriangles2D(debugVerts, "Mode: " +  modeName, Vec2(20.f, 20.f), fontSize, Rgba8(255, 255, 255, 127));
+
+	g_engine->m_renderer->BindTexture(nullptr);
+	g_engine->m_renderer->DrawVertexArray((int)debugVerts.size(), debugVerts.data());
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -147,6 +181,8 @@ void GameTextBox::RenderUI() const
 	AddVertsForTextTriangles2D(uiTextVerts, "F6/F7 for Prev/Next: Switch GameMode", Vec2(20.f, 740.f), fontSize, Rgba8(0, 255, 0, 127));
 	AddVertsForTextTriangles2D(uiTextVerts, "WASD: Move Bottom Left Textbox Point", Vec2(20.f, 710.f), fontSize, Rgba8(0, 255, 0, 127));
 	AddVertsForTextTriangles2D(uiTextVerts, "IJKL: Move Top Right of Textbox Point", Vec2(20.f, 680.f), fontSize, Rgba8(0, 255, 0, 127));
+	AddVertsForTextTriangles2D(uiTextVerts, "Left / Right Arrow: Change Textbox Mode", Vec2(20.f, 650.f), fontSize, Rgba8(0, 255, 0, 127));
+
 
 	g_engine->m_renderer->BindTexture(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)uiTextVerts.size(), uiTextVerts.data());

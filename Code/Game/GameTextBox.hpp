@@ -17,12 +17,15 @@ public:
 
 	void Update(float deltaSeconds) override;
 	void UpdateTextBoxPositionFromInput(float deltaSeconds);
-	bool IsTextBoxTooSmall(float bottomLeftSideAxis, float topRightSideAxis);
+	void UpdateGameMode();
 
 	void Render() const override;
 	void RenderUI() const override;
 	void RenderMovableTextBox() const;
 	void RenderMovablePoints() const;
+	void RenderTextBoxDebug() const;
+
+	bool IsTextBoxTooSmall(float bottomLeftSideAxis, float topRightSideAxis);
 
 protected:
 	BitmapFont* m_font = nullptr;
