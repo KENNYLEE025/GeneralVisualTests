@@ -2,7 +2,6 @@
 
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Core/Vertex.hpp"
-#include "Engine/Math/MathUtils.hpp"
 #include "Engine/Renderer/SimpleTriangleFont.hpp"
 
 #include <vector>
@@ -50,10 +49,10 @@ void GameTextBox::Update(float deltaSeconds)
 void GameTextBox::UpdateTextBoxPositionFromInput([[maybe_unused]] float deltaSeconds)
 {
 	// WASD - Bottom Left Point of Textbox to be moved
-	bool canBottomLeftPointMoveUp = g_engine->m_input->isKeyDown('W') && !IsTextBoxTooSmall(m_bottomLeftTextBoxCorner.y, m_topRightTextBoxCorner.y);
-	bool canBottomLeftPointMoveRight = g_engine->m_input->isKeyDown('D') && !IsTextBoxTooSmall(m_bottomLeftTextBoxCorner.x, m_topRightTextBoxCorner.x);
-	bool canBottomLeftPointMoveLeft = g_engine->m_input->isKeyDown('A');
-	bool canBottomLeftPointMoveDown = g_engine->m_input->isKeyDown('S');
+	bool canBottomLeftPointMoveUp		= g_engine->m_input->isKeyDown('W') && !IsTextBoxTooSmall(m_bottomLeftTextBoxCorner.y, m_topRightTextBoxCorner.y);
+	bool canBottomLeftPointMoveRight	= g_engine->m_input->isKeyDown('D') && !IsTextBoxTooSmall(m_bottomLeftTextBoxCorner.x, m_topRightTextBoxCorner.x);
+	bool canBottomLeftPointMoveLeft		= g_engine->m_input->isKeyDown('A');
+	bool canBottomLeftPointMoveDown		= g_engine->m_input->isKeyDown('S');
 
 	if (canBottomLeftPointMoveLeft)		m_bottomLeftTextBoxCorner.x -= TEXTBOX_MOVE_SPEED * deltaSeconds;
 	if (canBottomLeftPointMoveRight)	m_bottomLeftTextBoxCorner.x += TEXTBOX_MOVE_SPEED * deltaSeconds;
@@ -61,16 +60,17 @@ void GameTextBox::UpdateTextBoxPositionFromInput([[maybe_unused]] float deltaSec
 	if (canBottomLeftPointMoveDown)		m_bottomLeftTextBoxCorner.y -= TEXTBOX_MOVE_SPEED * deltaSeconds;
 
 	// IJKL - Top Right Point of Textbox to be moved
-	bool canTopRightPointMoveUp = g_engine->m_input->isKeyDown('I');
-	bool canTopRightPointMoveRight = g_engine->m_input->isKeyDown('L');
-	bool canTopRightPointMoveLeft = g_engine->m_input->isKeyDown('J') && !IsTextBoxTooSmall(m_bottomLeftTextBoxCorner.x, m_topRightTextBoxCorner.x);
-	bool canTopRightPointMoveDown = g_engine->m_input->isKeyDown('K') && !IsTextBoxTooSmall(m_bottomLeftTextBoxCorner.y, m_topRightTextBoxCorner.y);
+	bool canTopRightPointMoveUp			= g_engine->m_input->isKeyDown('I');
+	bool canTopRightPointMoveRight		= g_engine->m_input->isKeyDown('L');
+	bool canTopRightPointMoveLeft		= g_engine->m_input->isKeyDown('J') && !IsTextBoxTooSmall(m_bottomLeftTextBoxCorner.x, m_topRightTextBoxCorner.x);
+	bool canTopRightPointMoveDown		= g_engine->m_input->isKeyDown('K') && !IsTextBoxTooSmall(m_bottomLeftTextBoxCorner.y, m_topRightTextBoxCorner.y);
 
 	if (canTopRightPointMoveLeft)		m_topRightTextBoxCorner.x -= TEXTBOX_MOVE_SPEED * deltaSeconds;
 	if (canTopRightPointMoveRight)		m_topRightTextBoxCorner.x += TEXTBOX_MOVE_SPEED * deltaSeconds;
 	if (canTopRightPointMoveUp)			m_topRightTextBoxCorner.y += TEXTBOX_MOVE_SPEED * deltaSeconds;
 	if (canTopRightPointMoveDown)		m_topRightTextBoxCorner.y -= TEXTBOX_MOVE_SPEED * deltaSeconds;
 
+	// Left / Right Mouse Button - Bottom Left / Top Right of Textbox to be moved
 	if (g_engine->m_input->isKeyDown(KEYCODE_LEFT_MOUSE_BUTTON))
 	{
 		AABB2 screenBox = AABB2(m_screenCamera->GetOrthoBottomLeft(), m_screenCamera->GetOrthoTopRight());
