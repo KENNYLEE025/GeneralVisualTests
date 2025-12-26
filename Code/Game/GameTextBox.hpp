@@ -1,8 +1,12 @@
 #pragma once
 
+//-----------------------------------------------------------------------------------------------
+// TODO: Add EventSystem for adding strings to list 
+
 #include "Game/Game.hpp"
 #include "Engine/Renderer/BitmapFont.hpp"
 
+//-----------------------------------------------------------------------------------------------
 class GameTextBox : public Game
 {
 public:
