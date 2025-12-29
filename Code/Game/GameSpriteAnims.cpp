@@ -114,8 +114,7 @@ void GameSpriteAnims::Render() const
 
 	RenderAnimations();
 	RenderUI();
-	
-	g_engine->m_renderer->BindTexture(nullptr);
+
 	g_engine->m_renderer->EndCamera(*m_screenCamera);
 }
 
