@@ -16,14 +16,17 @@ public:
 	void Update(float deltaSeconds) override;
 	
 	void Render() const override;
+	void RenderHeatMap() const;
 	void RenderUI() const override;
 
 protected:
-	TileHeatMap* m_heatmap = nullptr;
 	IntVec2 m_dimensions;
+	TileHeatMap* m_heatMap;
 	
 private:
 	Camera* m_gameCamera = nullptr;		// override camera for this simulation
-	Vec2 m_cameraCenter = Vec2(0.f, 0.f);
-	float m_cameraScale = 0.f;
+	Vec2	m_cameraCenter = Vec2(0.f, 0.f);
+	float	m_cameraScale = 0.f;
+
+	int		m_numSolids = 10;
 };

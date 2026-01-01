@@ -2,6 +2,7 @@
 
 #include "Game/GameCommon.hpp"
 #include "Engine/Core/Engine.hpp"
+#include "Engine/Math/RandomNumberGenerator.hpp"
 #include "Engine/Renderer/SimpleTriangleFont.hpp"
 
 //-----------------------------------------------------------------------------------------------
@@ -24,7 +25,12 @@ void GameHeatMap::InitializeHeatMap()
 {
 	m_dimensions.x = NUM_HEATMAP_DIMENSIONS_X;
 	m_dimensions.y = NUM_HEATMAP_DIMENSIONS_Y;
-	m_heatmap = new TileHeatMap(m_dimensions);
+	std::vector<int> tileIndexNumbers;		// Used for solid RNG generation
+	
+	// Populate 
+	TileHeatMap* solidMap = new TileHeatMap(m_dimensions);
+	m_heatMap = new TileHeatMap(m_dimensions);
+	m_heatMap->PopulateDistanceField(*solidMap, IntVec2(4, 4));
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -37,7 +43,7 @@ void GameHeatMap::InitializeHeatmapCamera()
 }
 
 //-----------------------------------------------------------------------------------------------
-void GameHeatMap::Update(float deltaSeconds)
+void GameHeatMap::Update([[maybe_unused]] float deltaSeconds)
 {
 
 }
@@ -47,13 +53,37 @@ void GameHeatMap::Render() const
 {
 	// Game Camera
 	g_engine->m_renderer->BeginCamera(*m_gameCamera);
-
+	RenderHeatMap();
 	g_engine->m_renderer->EndCamera(*m_gameCamera);
 
 	// UI Camera
 	g_engine->m_renderer->BeginCamera(*m_screenCamera);
 	RenderUI();
 	g_engine->m_renderer->EndCamera(*m_screenCamera);
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameHeatMap::RenderHeatMap() const
+{
+	std::vector<Vertex> heatMapVerts;
+	AABB2 totalBounds(0.f, 0.f, static_cast<float>(m_dimensions.x), static_cast<float>(m_dimensions.y));
+	
+	// Check on which side of the dimensions is the longest and then use that as max value for heatmap rendering
+	float nonSolidTileMaxValue;
+	if (m_dimensions.x > m_dimensions.y)
+	{
+		nonSolidTileMaxValue = static_cast<float>(m_dimensions.x);
+	}
+	else
+	{
+		nonSolidTileMaxValue = static_cast<float>(m_dimensions.y);
+	}
+
+	m_heatMap->AddVertsForDebugDraw(heatMapVerts, totalBounds, FloatRange(0.f, nonSolidTileMaxValue), Rgba8::BLACK, Rgba8::WHITE, MAX_HEATMAP_VALUE, Rgba8::RED);
+
+	g_engine->m_renderer->BindTexture(nullptr);
+	g_engine->m_renderer->DrawVertexArray((int)heatMapVerts.size(), heatMapVerts.data());
+
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -68,8 +98,3 @@ void GameHeatMap::RenderUI() const
 	g_engine->m_renderer->BindTexture(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)uiTextVerts.size(), uiTextVerts.data());
 }
-
-//-----------------------------------------------------------------------------------------------
-//void GameHeatMap::AdjustCamera()
-//{
-//}
