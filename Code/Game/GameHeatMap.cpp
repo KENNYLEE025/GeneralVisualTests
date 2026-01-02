@@ -1,8 +1,9 @@
 #include "Game/GameHeatMap.hpp"
 
+#include "Game/App.hpp"
 #include "Game/GameCommon.hpp"
 #include "Engine/Core/Engine.hpp"
-#include "Engine/Math/RandomNumberGenerator.hpp"
+#include "Engine/Core/ErrorWarningAssert.hpp"
 #include "Engine/Renderer/SimpleTriangleFont.hpp"
 
 //-----------------------------------------------------------------------------------------------
@@ -16,6 +17,9 @@ GameHeatMap::GameHeatMap()
 //-----------------------------------------------------------------------------------------------
 GameHeatMap::~GameHeatMap()
 {
+	delete m_heatMap;
+	m_heatMap = nullptr;
+	
 	delete m_gameCamera;
 	m_gameCamera = nullptr;
 }
@@ -25,12 +29,35 @@ void GameHeatMap::InitializeHeatMap()
 {
 	m_dimensions.x = NUM_HEATMAP_DIMENSIONS_X;
 	m_dimensions.y = NUM_HEATMAP_DIMENSIONS_Y;
-	std::vector<int> tileIndexNumbers;		// Used for solid RNG generation
+	int totalIndexes = m_dimensions.x * m_dimensions.y;
+	m_heatMap = new TileHeatMap(m_dimensions);
+
+	// Case I : Number of solids is greater than x * y dimensions
+	if (m_numSolids > totalIndexes)
+	{
+		ERROR_AND_DIE("Number of solid tiles must be less than or equal to the dimensions of the tiles");
+	}
+
 	
-	// Populate 
+	std::vector<int> tileIndexes;
+	for (int index = 0; index < totalIndexes; index++)
+	{
+		tileIndexes.push_back(index);
+	}
+
+	std::vector<IntVec2> solidTileIndex;
+	for (int solidCount = 0; solidCount < m_numSolids; solidCount++)
+	{
+		int solidIndex = g_rng->RollRandomIntInRange(0, (int)tileIndexes.size() - 1);
+		IntVec2 solidTileCoord = m_heatMap->GetCoordsFromIndex(solidIndex);
+		solidTileIndex.push_back(solidTileCoord);
+		tileIndexes.erase(tileIndexes.begin() + solidIndex);
+	}
+
+	// Populate distance field
 	TileHeatMap* solidMap = new TileHeatMap(m_dimensions);
 	m_heatMap = new TileHeatMap(m_dimensions);
-	m_heatMap->PopulateDistanceField(*solidMap, IntVec2(4, 4));
+	m_heatMap->PopulateDistanceField(*solidMap, solidTileIndex);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -68,18 +95,8 @@ void GameHeatMap::RenderHeatMap() const
 	std::vector<Vertex> heatMapVerts;
 	AABB2 totalBounds(0.f, 0.f, static_cast<float>(m_dimensions.x), static_cast<float>(m_dimensions.y));
 	
-	// Check on which side of the dimensions is the longest and then use that as max value for heatmap rendering
-	float nonSolidTileMaxValue;
-	if (m_dimensions.x > m_dimensions.y)
-	{
-		nonSolidTileMaxValue = static_cast<float>(m_dimensions.x);
-	}
-	else
-	{
-		nonSolidTileMaxValue = static_cast<float>(m_dimensions.y);
-	}
-
-	m_heatMap->AddVertsForDebugDraw(heatMapVerts, totalBounds, FloatRange(0.f, nonSolidTileMaxValue), Rgba8::BLACK, Rgba8::WHITE, MAX_HEATMAP_VALUE, Rgba8::RED);
+	float nonSolidTileMaxValue = m_heatMap->GetHeatMapMaxNonSolidValue();
+	m_heatMap->AddVertsForDebugDraw(heatMapVerts, totalBounds, FloatRange(0.f, nonSolidTileMaxValue), Rgba8::WHITE, Rgba8::BLACK, MAX_HEATMAP_VALUE, Rgba8::BLUE);
 
 	g_engine->m_renderer->BindTexture(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)heatMapVerts.size(), heatMapVerts.data());
