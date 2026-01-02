@@ -58,7 +58,7 @@ void GameHeatMap::InitializeHeatMap()
 	TileHeatMap* solidMap = new TileHeatMap(m_dimensions);
 	m_heatMap = new TileHeatMap(m_dimensions);
 	m_heatMap->PopulateDistanceField(*solidMap, solidTileIndex);
-	m_heatMapRange = m_heatMap->GetHeatMapMaxNonSolidValue();
+	m_heatMapRange = m_heatMap->GetHeatMapMaxNonSolidValue();	// Default: At least one tile will have the end color based on the heatmap
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -71,9 +71,40 @@ void GameHeatMap::InitializeHeatmapCamera()
 }
 
 //-----------------------------------------------------------------------------------------------
-void GameHeatMap::Update([[maybe_unused]] float deltaSeconds)
+void GameHeatMap::Update(float deltaSeconds)
 {
+	RefreshHeatMapFromKeyboard(deltaSeconds);	// Only if F9 is pressed
+	UpdateHeatMapRange(deltaSeconds);
+}
 
+//-----------------------------------------------------------------------------------------------
+void GameHeatMap::UpdateHeatMapRange([[maybe_unused]] float deltaSeconds)
+{
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_UPARROW))
+	{
+		m_heatMapRange++;
+	}
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_DOWNARROW))
+	{
+		if (m_heatMapRange <= 1)
+		{
+			return;
+		}
+
+		m_heatMapRange--;
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameHeatMap::RefreshHeatMapFromKeyboard([[maybe_unused]] float deltaSeconds)
+{
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_F9))
+	{
+		delete m_heatMap;
+		m_heatMap = nullptr;
+
+		InitializeHeatMap();
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -86,6 +117,7 @@ void GameHeatMap::Render() const
 
 	// UI Camera
 	g_engine->m_renderer->BeginCamera(*m_screenCamera);
+	RenderInfo();
 	RenderUI();
 	g_engine->m_renderer->EndCamera(*m_screenCamera);
 }
@@ -96,11 +128,10 @@ void GameHeatMap::RenderHeatMap() const
 	std::vector<Vertex> heatMapVerts;
 	AABB2 totalBounds(0.f, 0.f, static_cast<float>(m_dimensions.x), static_cast<float>(m_dimensions.y));	 
 	
-	m_heatMap->AddVertsForDebugDraw(heatMapVerts, totalBounds, FloatRange(0.f, m_heatMapRange), m_heatMapStartColor, m_heatMapEndColor, MAX_HEATMAP_VALUE, Rgba8::BLUE);
+	m_heatMap->AddVertsForDebugDraw(heatMapVerts, totalBounds, FloatRange(0.f, static_cast<float>(m_heatMapRange)), m_heatMapStartColor, m_heatMapEndColor, MAX_HEATMAP_VALUE, Rgba8::BLUE);
 
 	g_engine->m_renderer->BindTexture(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)heatMapVerts.size(), heatMapVerts.data());
-
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -111,7 +142,19 @@ void GameHeatMap::RenderUI() const
 
 	AddVertsForTextTriangles2D(uiTextVerts, "GameMode: Game Heat Map", Vec2(20.f, 770.f), fontSize, Rgba8::CYAN);
 	AddVertsForTextTriangles2D(uiTextVerts, "F6/F7 for Prev/Next: Switch GameMode", Vec2(20.f, 740.f), fontSize, Rgba8(0, 255, 0, 127));
-
+	AddVertsForTextTriangles2D(uiTextVerts, "F9 to Randomize Heat Map", Vec2(20.f, 710.f), fontSize, Rgba8(0, 255, 0, 127));
 	g_engine->m_renderer->BindTexture(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)uiTextVerts.size(), uiTextVerts.data());
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameHeatMap::RenderInfo() const
+{
+	std::vector<Vertex> infoVerts;
+	int const heatMapRange = (int)m_heatMapRange;
+	float const fontSize = 20.f;
+	AddVertsForTextTriangles2D(infoVerts, Stringf("Heat Map Range - Start to Finish: %i", heatMapRange), Vec2(10.f, 10.f), fontSize, Rgba8::WHITE);
+
+	g_engine->m_renderer->BindTexture(nullptr);
+	g_engine->m_renderer->DrawVertexArray((int)infoVerts.size(), infoVerts.data());
 }
