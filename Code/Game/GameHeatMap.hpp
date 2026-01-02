@@ -22,11 +22,14 @@ public:
 protected:
 	IntVec2 m_dimensions;
 	TileHeatMap* m_heatMap;
-	
-private:
-	Camera* m_gameCamera = nullptr;		// override camera for this simulation
-	Vec2	m_cameraCenter = Vec2(0.f, 0.f);
-	float	m_cameraScale = 0.f;
+	int		m_numSolids			= 100;
+	Rgba8	m_heatMapStartColor = Rgba8::BLACK;
+	Rgba8	m_heatMapEndColor	= Rgba8::GREEN;
+	float	m_heatMapRange		= 0.f;
 
-	int		m_numSolids = 10;
+private:
+	Camera* m_gameCamera		= nullptr;		// override camera for this simulation
+	Vec2	m_cameraCenter		= Vec2(0.f, 0.f);
+	float	m_cameraScale		= 0.f;
+	
 };

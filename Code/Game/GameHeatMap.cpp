@@ -58,6 +58,7 @@ void GameHeatMap::InitializeHeatMap()
 	TileHeatMap* solidMap = new TileHeatMap(m_dimensions);
 	m_heatMap = new TileHeatMap(m_dimensions);
 	m_heatMap->PopulateDistanceField(*solidMap, solidTileIndex);
+	m_heatMapRange = m_heatMap->GetHeatMapMaxNonSolidValue();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -93,10 +94,9 @@ void GameHeatMap::Render() const
 void GameHeatMap::RenderHeatMap() const
 {
 	std::vector<Vertex> heatMapVerts;
-	AABB2 totalBounds(0.f, 0.f, static_cast<float>(m_dimensions.x), static_cast<float>(m_dimensions.y));
+	AABB2 totalBounds(0.f, 0.f, static_cast<float>(m_dimensions.x), static_cast<float>(m_dimensions.y));	 
 	
-	float nonSolidTileMaxValue = m_heatMap->GetHeatMapMaxNonSolidValue();
-	m_heatMap->AddVertsForDebugDraw(heatMapVerts, totalBounds, FloatRange(0.f, nonSolidTileMaxValue), Rgba8::WHITE, Rgba8::BLACK, MAX_HEATMAP_VALUE, Rgba8::BLUE);
+	m_heatMap->AddVertsForDebugDraw(heatMapVerts, totalBounds, FloatRange(0.f, m_heatMapRange), m_heatMapStartColor, m_heatMapEndColor, MAX_HEATMAP_VALUE, Rgba8::BLUE);
 
 	g_engine->m_renderer->BindTexture(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)heatMapVerts.size(), heatMapVerts.data());
