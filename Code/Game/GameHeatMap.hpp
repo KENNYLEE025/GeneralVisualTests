@@ -17,7 +17,7 @@ public:
 	GameHeatMap();
 	~GameHeatMap();
 
-	void InitializeHeatMap();
+	void InitializeHeatMaps();
 	void InitializeHeatmapCamera();
 
 	void Update(float deltaSeconds) override;
@@ -30,16 +30,18 @@ public:
 	void RenderInfo() const;
 
 protected:
-	IntVec2 m_dimensions;
 	TileHeatMap* m_heatMap;
+	TileHeatMap* m_solidMap;
+
+	IntVec2 m_dimensions;
 	int		m_numSolids			= 100;
-	Rgba8	m_heatMapStartColor = Rgba8::BLACK;
-	Rgba8	m_heatMapEndColor	= Rgba8::GREEN;
-	int		m_heatMapRange			= 0;
+	Rgba8	m_heatMapStartColor = Rgba8::GREEN;
+	Rgba8	m_heatMapEndColor	= Rgba8::BLACK;
+	int		m_maxHeatMapRange	= 0;
 
 private:
 	Camera* m_gameCamera		= nullptr;		// override camera for this simulation
 	Vec2	m_cameraCenter		= Vec2(0.f, 0.f);
 	float	m_cameraScale		= 0.f;
-	
+	bool	m_canReloadMap		= false;
 };
