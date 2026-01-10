@@ -69,7 +69,6 @@ void GameHeatMap::InitializeHeatMaps()
 	}
 
 	// Populate distance field
-	m_heatMap = new TileHeatMap(m_dimensions);
 	m_heatMap->PopulateDistanceField(*m_solidMap, startTileIndex);
 	m_maxHeatMapRange = m_heatMap->GetHeatMapMaxNonSolidValue();	// Default: At least one tile will have the end color based on the heatmap
 }
