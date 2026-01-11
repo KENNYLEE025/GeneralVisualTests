@@ -3,11 +3,24 @@
 #include "Game/Game.hpp"
 #include "Engine/Core/TileHeatMap.hpp"
 
-enum GenerationType
+#include <vector>
+
+//-----------------------------------------------------------------------------------------------
+enum SolidGenerationType
 {
-	SPLATTER,
+	NO_SOLIDS_GENERATION,
+	SPLATTERED_SOLIDS_GENERATION,
+	WORM_SOLIDS_GENERATION,
+	NUM_GENERATIONS
+};
+
+//-----------------------------------------------------------------------------------------------
+enum NumGoalTiles
+{
+	ONE,
+	SPLATTERED,
 	WORM,
-	NUM_GENERATION_TYPES
+	NUM_START_TILES
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -20,6 +33,8 @@ public:
 	void InitializeHeatMaps();
 	void InitializeHeatmapCamera();
 
+	std::vector<IntVec2> GenerateSplatteredGoalTileIndex(TileHeatMap* m_solidMap, TileHeatMap* m_heatMap, std::vector<int> tileIndexes);
+
 	void Update(float deltaSeconds) override;
 	void UpdateHeatMapRange(float deltaSeconds);
 	void RefreshHeatMapFromKeyboard(float deltaSeconds);
@@ -30,13 +45,25 @@ public:
 	void RenderInfo() const;
 
 protected:
-	TileHeatMap* m_heatMap;
+	void SetNumGoalTiles(NumGoalTiles numStartTiles);
+	void SetSolidGenerationType(SolidGenerationType solidGenerationType);
+
+	NumGoalTiles GetNumGoalTiles() const;
+	SolidGenerationType GetSolidGenerationType() const;
+
+	std::vector<IntVec2> GenerateWorms(std::vector<IntVec2> startTileIndex, int const maxWormFuel);
+
+private:
+	void InitializeHeatMapMode();
+
+protected:
+	TileHeatMap* m_heatMap;		
 	TileHeatMap* m_solidMap;
 
 	IntVec2 m_dimensions;
-	int		m_numSolids			= 100;
-	Rgba8	m_heatMapStartColor = Rgba8::GREEN;
-	Rgba8	m_heatMapEndColor	= Rgba8::BLACK;
+	int		m_goalTileCount	= 100;
+	Rgba8	m_heatMapStartColor = Rgba8::BLACK;
+	Rgba8	m_heatMapGoalColor	= Rgba8::GREEN;
 	int		m_maxHeatMapRange	= 0;
 
 private:
@@ -44,4 +71,7 @@ private:
 	Vec2	m_cameraCenter		= Vec2(0.f, 0.f);
 	float	m_cameraScale		= 0.f;
 	bool	m_canReloadMap		= false;
+
+	SolidGenerationType m_solidGenerationType	= NO_SOLIDS_GENERATION;
+	NumGoalTiles		m_numGoalTiles			= ONE;
 };
