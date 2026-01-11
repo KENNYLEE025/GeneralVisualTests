@@ -33,21 +33,21 @@ GameHeatMap::~GameHeatMap()
 void GameHeatMap::InitializeHeatMapMode()
 {
 	m_numGoalTiles = WORM;
-	m_solidGenerationType = NO_SOLIDS_GENERATION;
+	m_solidGenerationType = WORM_SOLIDS_GENERATION;
 }
 
 //-----------------------------------------------------------------------------------------------
-std::vector<IntVec2> GameHeatMap::GenerateWorms(std::vector<IntVec2> goalTileIndex, int const maxWormFuel)
+std::vector<IntVec2> GameHeatMap::GenerateWorms(std::vector<IntVec2> tileIndex, int maxWormFuel, WormType wormType)
 {
 	std::vector<IntVec2> wormPositionList;
 
-	for (int goalCoordsIndex = 0; goalCoordsIndex < (int)goalTileIndex.size(); goalCoordsIndex++)
+	for (int index = 0; index < (int)tileIndex.size(); index++)
 	{
-		IntVec2 currentPosition = goalTileIndex[goalCoordsIndex];
+		IntVec2 currentPosition = tileIndex[index];
 		for (int fuelCount = 0; fuelCount < maxWormFuel; fuelCount++)
 		{
 			bool hasMoved = false;
-			while (!hasMoved)
+			for (int attemptCount = 0; attemptCount < 4; attemptCount++)
 			{
 				IntVec2 nextDirection;
 			
@@ -61,8 +61,7 @@ std::vector<IntVec2> GameHeatMap::GenerateWorms(std::vector<IntVec2> goalTileInd
 				}
 
 				IntVec2 adjacentPosition = currentPosition + nextDirection;
-
-				// TODO: Add solid checking
+				
 				if (!m_heatMap->IsTileInBounds(adjacentPosition))
 				{
 					continue;
@@ -72,18 +71,29 @@ std::vector<IntVec2> GameHeatMap::GenerateWorms(std::vector<IntVec2> goalTileInd
 					continue;
 				}
 				
+				int adjacentTileIndex = m_heatMap->GetIndexFromCoords(adjacentPosition);
+
+				if (wormType == GOAL && m_solidMap->GetHeatValue(adjacentTileIndex) == SOLID_TILE)
+				{
+					continue;
+				}
+
 				wormPositionList.push_back(adjacentPosition);
 				currentPosition = adjacentPosition;
 				hasMoved = true;
+			}
+
+			if (!hasMoved)
+			{
+				break;
 			}
 		}
 	}
 
 	return wormPositionList;
 }
-
 //-----------------------------------------------------------------------------------------------
-std::vector<IntVec2> GameHeatMap::GenerateSplatteredGoalTileIndex(TileHeatMap* solidMap, TileHeatMap* heatMap, std::vector<int> tileIndexes)
+std::vector<IntVec2> GameHeatMap::GenerateSplatteredGoalTileIndex(TileHeatMap* heatMap, std::vector<int> tileIndexes)
 {
 	std::vector<IntVec2> goalTileIndex;
 	for (int goalCount = 0; goalCount < m_goalTileCount; goalCount++)
@@ -92,9 +102,8 @@ std::vector<IntVec2> GameHeatMap::GenerateSplatteredGoalTileIndex(TileHeatMap* s
 		int chosenTileIndex = tileIndexes[tileListIndex];
 
 		IntVec2 solidTileCoord = heatMap->GetCoordsFromIndex(chosenTileIndex);
-		goalTileIndex.push_back(solidTileCoord);
 
-		solidMap->SetHeatValue(solidTileCoord, MAX_HEATMAP_VALUE);
+		goalTileIndex.push_back(solidTileCoord);
 		tileIndexes.erase(tileIndexes.begin() + tileListIndex);
 	}
 
@@ -116,13 +125,14 @@ void GameHeatMap::InitializeHeatMaps()
 	m_solidMap->SetAllValues(0.f);
 	
 	// Store all indices into a integer vector 
-	std::vector<int> tileIndexes;
+	std::vector<int> nonSolidTileIndexes;
 	for (int index = 0; index < totalIndexes; index++)
 	{
-		tileIndexes.push_back(index);
+		nonSolidTileIndexes.push_back(index);
 	}
 
 	std::vector<IntVec2> goalTileIndex;
+	std::vector<IntVec2> solidTileIndex;
 
 	// Create solid tiles
 	switch (m_solidGenerationType)
@@ -133,11 +143,25 @@ void GameHeatMap::InitializeHeatMaps()
 	}
 	case SPLATTERED_SOLIDS_GENERATION:
 	{
-
+		solidTileIndex = GenerateScatteredSolids(nonSolidTileIndexes, m_numSolids);
 		break;
 	}
 	case WORM_SOLIDS_GENERATION:
 	{
+		int solidWormFuel = 20;
+		solidTileIndex = GenerateScatteredSolids(nonSolidTileIndexes, m_numSolids);
+
+		std::vector<IntVec2> wormPositions = GenerateWorms(solidTileIndex, solidWormFuel, WormType::SOLID);
+		for (IntVec2 wormCoords : wormPositions)
+		{
+			int index = m_solidMap->GetIndexFromCoords(wormCoords);
+
+			if (m_solidMap->GetHeatValue(index) != SOLID_TILE)
+			{
+				m_solidMap->SetHeatValue(wormCoords, SOLID_TILE);
+				solidTileIndex.push_back(wormCoords);
+			}
+		}
 
 		break;
 	}
@@ -154,21 +178,21 @@ void GameHeatMap::InitializeHeatMaps()
 	case ONE:
 	{
 		m_goalTileCount = 1;
-		goalTileIndex = GenerateSplatteredGoalTileIndex(m_solidMap, m_heatMap, tileIndexes);
+		goalTileIndex = GenerateSplatteredGoalTileIndex(m_heatMap, nonSolidTileIndexes);
 		break;
 	}
 	case SPLATTERED:
 	{
 		m_goalTileCount = 100;
-		goalTileIndex = GenerateSplatteredGoalTileIndex(m_solidMap, m_heatMap, tileIndexes);
+		goalTileIndex = GenerateSplatteredGoalTileIndex(m_heatMap, nonSolidTileIndexes);
 		break;
 	}
 	case WORM:
 	{
 		m_goalTileCount = 20;
 		int const maxWormFuel = 70;
-		goalTileIndex = GenerateSplatteredGoalTileIndex(m_solidMap, m_heatMap, tileIndexes);
-		std::vector<IntVec2> wormPositions = GenerateWorms(goalTileIndex, maxWormFuel);
+		goalTileIndex = GenerateSplatteredGoalTileIndex(m_heatMap, nonSolidTileIndexes);
+		std::vector<IntVec2> wormPositions = GenerateWorms(goalTileIndex, maxWormFuel, WormType::GOAL);
 
 		for (IntVec2 wormCoords : wormPositions)
 		{
@@ -189,11 +213,21 @@ void GameHeatMap::InitializeHeatMaps()
 	m_maxHeatMapRange = m_heatMap->GetHeatMapMaxNonSolidValue();	// Default: At least one tile will have the end color based on the heatmap
 }
 
-//-----------------------------------------------------------------------------------------------
-//void GameHeatMap::GenerateScatteredSolids()
-//{
-//
-//}
+//---------------------------------------------------------------------------------------------- -
+std::vector<IntVec2> GameHeatMap::GenerateScatteredSolids(std::vector<int>& nonSolidTileIndexes, int maxNumSolids)
+{
+	std::vector<IntVec2> solidCoords;
+	for (int solidCount = 0; solidCount < maxNumSolids; solidCount++)
+	{
+		int randomIndex = g_rng->RollRandomIntInRange(0, (int)nonSolidTileIndexes.size() - 1);
+		IntVec2 selectedCoords = m_heatMap->GetCoordsFromIndex(randomIndex);
+		m_solidMap->SetHeatValue(selectedCoords, SOLID_TILE);
+		solidCoords.push_back(selectedCoords);
+		nonSolidTileIndexes.erase(nonSolidTileIndexes.begin() + randomIndex);
+	}
+
+	return solidCoords;
+}
 
 //-----------------------------------------------------------------------------------------------
 void GameHeatMap::InitializeHeatmapCamera()
@@ -271,7 +305,7 @@ void GameHeatMap::RenderHeatMap() const
 	float const maxRange = static_cast<float>(m_maxHeatMapRange);
 
 	// Start and end colors are swapped to demonstrate multiple goal tiles and their distance from start tiles
-	m_heatMap->AddVertsForDebugDraw(heatMapVerts, totalBounds, FloatRange(0.f, maxRange), m_heatMapGoalColor, m_heatMapStartColor, MAX_HEATMAP_VALUE, Rgba8::BLUE);
+	m_heatMap->AddVertsForDebugDraw(heatMapVerts, totalBounds, FloatRange(0.f, maxRange), m_heatMapGoalColor, m_heatMapStartColor, SOLID_TILE, Rgba8::BLUE);
 
 	g_engine->m_renderer->BindTexture(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)heatMapVerts.size(), heatMapVerts.data());

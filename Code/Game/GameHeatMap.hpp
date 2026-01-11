@@ -23,6 +23,13 @@ enum NumGoalTiles
 	NUM_START_TILES
 };
 
+enum WormType
+{
+	SOLID,
+	GOAL,
+	NUM_GOALS
+};
+
 //-----------------------------------------------------------------------------------------------
 class GameHeatMap : public Game
 {
@@ -33,7 +40,7 @@ public:
 	void InitializeHeatMaps();
 	void InitializeHeatmapCamera();
 
-	std::vector<IntVec2> GenerateSplatteredGoalTileIndex(TileHeatMap* m_solidMap, TileHeatMap* m_heatMap, std::vector<int> tileIndexes);
+	std::vector<IntVec2> GenerateSplatteredGoalTileIndex(TileHeatMap* m_heatMap, std::vector<int> tileIndexes);
 
 	void Update(float deltaSeconds) override;
 	void UpdateHeatMapRange(float deltaSeconds);
@@ -51,7 +58,8 @@ protected:
 	NumGoalTiles GetNumGoalTiles() const;
 	SolidGenerationType GetSolidGenerationType() const;
 
-	std::vector<IntVec2> GenerateWorms(std::vector<IntVec2> startTileIndex, int const maxWormFuel);
+	std::vector<IntVec2> GenerateWorms(std::vector<IntVec2> startTileIndex, int maxWormFuel, WormType wormType);
+	std::vector<IntVec2> GenerateScatteredSolids(std::vector<int>& tileIndexes, int numSolids);
 
 private:
 	void InitializeHeatMapMode();
@@ -61,7 +69,7 @@ protected:
 	TileHeatMap* m_solidMap;
 
 	IntVec2 m_dimensions;
-	int		m_goalTileCount	= 100;
+	int		m_goalTileCount		= DEFAULT_GOAL_TILE_COUNT;
 	Rgba8	m_heatMapStartColor = Rgba8::BLACK;
 	Rgba8	m_heatMapGoalColor	= Rgba8::GREEN;
 	int		m_maxHeatMapRange	= 0;
@@ -74,4 +82,6 @@ private:
 
 	SolidGenerationType m_solidGenerationType	= NO_SOLIDS_GENERATION;
 	NumGoalTiles		m_numGoalTiles			= ONE;
+
+	int m_numSolids = DEFAULT_NUM_SOLIDS;
 };
