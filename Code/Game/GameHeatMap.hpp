@@ -11,11 +11,11 @@ enum SolidGenerationType
 	NO_SOLIDS_GENERATION,
 	SPLATTERED_SOLIDS_GENERATION,
 	WORM_SOLIDS_GENERATION,
-	NUM_GENERATIONS
+	NUM_SOLID_GENERATIONS
 };
 
 //-----------------------------------------------------------------------------------------------
-enum NumGoalTiles
+enum GoalTilesType
 {
 	ONE,
 	SPLATTERED,
@@ -27,7 +27,7 @@ enum WormType
 {
 	SOLID,
 	GOAL,
-	NUM_GOALS
+	NUM_GOALS_TYPE
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -44,6 +44,10 @@ public:
 
 	void Update(float deltaSeconds) override;
 	void UpdateHeatMapRange(float deltaSeconds);
+
+	void ToggleSolidGenerationType(float deltaSeconds);
+	void ToggleGoalGenerationType(float deltaSeconds);
+
 	void RefreshHeatMapFromKeyboard(float deltaSeconds);
 
 	void Render() const override;
@@ -52,10 +56,10 @@ public:
 	void RenderInfo() const;
 
 protected:
-	void SetNumGoalTiles(NumGoalTiles numStartTiles);
+	void SetNumGoalTiles(GoalTilesType numStartTiles);
 	void SetSolidGenerationType(SolidGenerationType solidGenerationType);
 
-	NumGoalTiles GetNumGoalTiles() const;
+	GoalTilesType GetNumGoalTiles() const;
 	SolidGenerationType GetSolidGenerationType() const;
 
 	std::vector<IntVec2> GenerateWorms(std::vector<IntVec2> startTileIndex, int maxWormFuel, WormType wormType);
@@ -70,8 +74,12 @@ protected:
 
 	IntVec2 m_dimensions;
 	int		m_goalTileCount		= DEFAULT_GOAL_TILE_COUNT;
+	int		m_numSolids = DEFAULT_NUM_SOLIDS;
+	
 	Rgba8	m_heatMapStartColor = Rgba8::BLACK;
 	Rgba8	m_heatMapGoalColor	= Rgba8::GREEN;
+	Rgba8	m_solidColor		= Rgba8(63, 63, 63, 255);
+	
 	int		m_maxHeatMapRange	= 0;
 
 private:
@@ -80,8 +88,6 @@ private:
 	float	m_cameraScale		= 0.f;
 	bool	m_canReloadMap		= false;
 
-	SolidGenerationType m_solidGenerationType	= NO_SOLIDS_GENERATION;
-	NumGoalTiles		m_numGoalTiles			= ONE;
-
-	int m_numSolids = DEFAULT_NUM_SOLIDS;
+	SolidGenerationType		m_solidGenerationType	= NO_SOLIDS_GENERATION;
+	GoalTilesType			m_goalTilesType			= ONE;
 };

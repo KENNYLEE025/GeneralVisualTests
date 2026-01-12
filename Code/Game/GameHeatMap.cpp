@@ -32,7 +32,7 @@ GameHeatMap::~GameHeatMap()
 //-----------------------------------------------------------------------------------------------
 void GameHeatMap::InitializeHeatMapMode()
 {
-	m_numGoalTiles = WORM;
+	m_goalTilesType = WORM;
 	m_solidGenerationType = WORM_SOLIDS_GENERATION;
 }
 
@@ -92,6 +92,7 @@ std::vector<IntVec2> GameHeatMap::GenerateWorms(std::vector<IntVec2> tileIndex, 
 
 	return wormPositionList;
 }
+
 //-----------------------------------------------------------------------------------------------
 std::vector<IntVec2> GameHeatMap::GenerateSplatteredGoalTileIndex(TileHeatMap* heatMap, std::vector<int> tileIndexes)
 {
@@ -173,7 +174,7 @@ void GameHeatMap::InitializeHeatMaps()
 	}
 
 	// Create heatmaps based on number of goal tiles
-	switch (m_numGoalTiles)
+	switch (m_goalTilesType)
 	{
 	case ONE:
 	{
@@ -203,7 +204,7 @@ void GameHeatMap::InitializeHeatMaps()
 	}
 	default:
 	{
-		m_numGoalTiles = ONE;
+		m_goalTilesType = ONE;
 		m_goalTileCount = 1;
 	}
 	}
@@ -242,7 +243,10 @@ void GameHeatMap::InitializeHeatmapCamera()
 void GameHeatMap::Update(float deltaSeconds)
 {
 	UpdateHeatMapRange(deltaSeconds);
-	RefreshHeatMapFromKeyboard(deltaSeconds);	// Only if F9 is pressed
+
+	ToggleSolidGenerationType(deltaSeconds);	
+	ToggleGoalGenerationType(deltaSeconds);
+	RefreshHeatMapFromKeyboard(deltaSeconds);
 
 	if (m_canReloadMap)
 	{
@@ -261,13 +265,8 @@ void GameHeatMap::UpdateHeatMapRange([[maybe_unused]] float deltaSeconds)
 	{
 		m_maxHeatMapRange++;
 	}
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_DOWNARROW))
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_DOWNARROW) && m_maxHeatMapRange > 1)
 	{
-		if (m_maxHeatMapRange <= 1)
-		{
-			return;
-		}
-
 		m_maxHeatMapRange--;
 	}
 }
@@ -277,6 +276,26 @@ void GameHeatMap::RefreshHeatMapFromKeyboard([[maybe_unused]] float deltaSeconds
 {
 	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_F9))
 	{
+		m_canReloadMap = true;
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameHeatMap::ToggleGoalGenerationType([[maybe_unused]] float deltaSeconds)
+{
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_F1))
+	{
+		m_goalTilesType = static_cast<GoalTilesType>((m_goalTilesType + NUM_GOALS_TYPE + 1) % NUM_GOALS_TYPE);
+		m_canReloadMap = true;
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameHeatMap::ToggleSolidGenerationType([[maybe_unused]] float deltaSeconds)
+{
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_F2))
+	{
+		m_solidGenerationType = static_cast<SolidGenerationType>((m_solidGenerationType + NUM_SOLID_GENERATIONS + 1) % NUM_SOLID_GENERATIONS);
 		m_canReloadMap = true;
 	}
 }
@@ -305,7 +324,7 @@ void GameHeatMap::RenderHeatMap() const
 	float const maxRange = static_cast<float>(m_maxHeatMapRange);
 
 	// Start and end colors are swapped to demonstrate multiple goal tiles and their distance from start tiles
-	m_heatMap->AddVertsForDebugDraw(heatMapVerts, totalBounds, FloatRange(0.f, maxRange), m_heatMapGoalColor, m_heatMapStartColor, SOLID_TILE, Rgba8::BLUE);
+	m_heatMap->AddVertsForDebugDraw(heatMapVerts, totalBounds, FloatRange(0.f, maxRange), m_heatMapGoalColor, m_heatMapStartColor, SOLID_TILE, m_solidColor);
 
 	g_engine->m_renderer->BindTexture(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)heatMapVerts.size(), heatMapVerts.data());
@@ -337,9 +356,9 @@ void GameHeatMap::RenderInfo() const
 }
 
 //-----------------------------------------------------------------------------------------------
-void GameHeatMap::SetNumGoalTiles(NumGoalTiles numGoaltTiles)
+void GameHeatMap::SetNumGoalTiles(GoalTilesType numGoaltTiles)
 {
-	m_numGoalTiles = numGoaltTiles;
+	m_goalTilesType = numGoaltTiles;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -349,9 +368,9 @@ void GameHeatMap::SetSolidGenerationType(SolidGenerationType solidGenerationType
 }
 
 //-----------------------------------------------------------------------------------------------
-NumGoalTiles GameHeatMap::GetNumGoalTiles() const
+GoalTilesType GameHeatMap::GetNumGoalTiles() const
 {
-	return m_numGoalTiles;
+	return m_goalTilesType;
 }
 
 //-----------------------------------------------------------------------------------------------
