@@ -19,6 +19,9 @@ GameHeatMap::GameHeatMap()
 //-----------------------------------------------------------------------------------------------
 GameHeatMap::~GameHeatMap()
 {
+	solidTiles.clear();
+	goalTiles.clear();
+
 	delete m_heatMap;
 	m_heatMap = nullptr;
 	
@@ -32,10 +35,13 @@ GameHeatMap::~GameHeatMap()
 //-----------------------------------------------------------------------------------------------
 void GameHeatMap::InitializeHeatMapMode()
 {
-	m_goalTilesType = WORM;
-	m_solidGenerationType = WORM_SOLIDS_GENERATION;
+	m_goalGenerationType	= WORM;
+	m_solidGenerationType	= WORM_SOLIDS_GENERATION;
+	m_numSolids				= DEFAULT_NUM_SOLIDS;
+	m_solidWormFuel			= DEFAULT_SOLID_WORM_FUEL;
+	m_goalWormFuel			= DEFAULT_GOAL_WORM_FUEL;
 }
-
+	
 //-----------------------------------------------------------------------------------------------
 std::vector<IntVec2> GameHeatMap::GenerateWorms(std::vector<IntVec2> tileIndex, int maxWormFuel, WormType wormType)
 {
@@ -149,7 +155,7 @@ void GameHeatMap::InitializeHeatMaps()
 	}
 	case WORM_SOLIDS_GENERATION:
 	{
-		int solidWormFuel = 20;
+		int solidWormFuel = DEFAULT_SOLID_WORM_FUEL;
 		solidTileIndex = GenerateScatteredSolids(nonSolidTileIndexes, m_numSolids);
 
 		std::vector<IntVec2> wormPositions = GenerateWorms(solidTileIndex, solidWormFuel, WormType::SOLID);
@@ -173,10 +179,12 @@ void GameHeatMap::InitializeHeatMaps()
 	}
 	}
 
+	m_solidTiles = solidTileIndex;
+
 	// Create heatmaps based on number of goal tiles
-	switch (m_goalTilesType)
+	switch (m_goalGenerationType)
 	{
-	case ONE:
+	case ONE_GOAL:
 	{
 		m_goalTileCount = 1;
 		goalTileIndex = GenerateSplatteredGoalTileIndex(m_heatMap, nonSolidTileIndexes);
@@ -184,14 +192,14 @@ void GameHeatMap::InitializeHeatMaps()
 	}
 	case SPLATTERED:
 	{
-		m_goalTileCount = 100;
+		m_goalTileCount = DEFAULT_GOAL_TILE_COUNT;
 		goalTileIndex = GenerateSplatteredGoalTileIndex(m_heatMap, nonSolidTileIndexes);
 		break;
 	}
 	case WORM:
 	{
-		m_goalTileCount = 20;
-		int const maxWormFuel = 70;
+		m_goalTileCount = DEFAULT_GOAL_TILE_COUNT;
+		int const maxWormFuel = DEFAULT_GOAL_WORM_FUEL;
 		goalTileIndex = GenerateSplatteredGoalTileIndex(m_heatMap, nonSolidTileIndexes);
 		std::vector<IntVec2> wormPositions = GenerateWorms(goalTileIndex, maxWormFuel, WormType::GOAL);
 
@@ -204,7 +212,7 @@ void GameHeatMap::InitializeHeatMaps()
 	}
 	default:
 	{
-		m_goalTilesType = ONE;
+		m_goalGenerationType = ONE_GOAL;
 		m_goalTileCount = 1;
 	}
 	}
@@ -274,7 +282,7 @@ void GameHeatMap::UpdateHeatMapRange([[maybe_unused]] float deltaSeconds)
 //-----------------------------------------------------------------------------------------------
 void GameHeatMap::RefreshHeatMapFromKeyboard([[maybe_unused]] float deltaSeconds)
 {
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_F9))
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_F3))
 	{
 		m_canReloadMap = true;
 	}
@@ -285,7 +293,7 @@ void GameHeatMap::ToggleGoalGenerationType([[maybe_unused]] float deltaSeconds)
 {
 	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_F1))
 	{
-		m_goalTilesType = static_cast<GoalTilesType>((m_goalTilesType + NUM_GOALS_TYPE + 1) % NUM_GOALS_TYPE);
+		m_goalGenerationType = static_cast<GoalTilesType>((m_goalGenerationType + NUM_GOALS_TYPE + 1) % NUM_GOALS_TYPE);
 		m_canReloadMap = true;
 	}
 }
@@ -338,7 +346,10 @@ void GameHeatMap::RenderUI() const
 
 	AddVertsForTextTriangles2D(uiTextVerts, "GameMode: Game Heat Map", Vec2(20.f, 770.f), fontSize, Rgba8::CYAN);
 	AddVertsForTextTriangles2D(uiTextVerts, "F6/F7 for Prev/Next: Switch GameMode", Vec2(20.f, 740.f), fontSize, Rgba8(0, 255, 0, 127));
-	AddVertsForTextTriangles2D(uiTextVerts, "F9 to Randomize Heat Map", Vec2(20.f, 710.f), fontSize, Rgba8(0, 255, 0, 127));
+	AddVertsForTextTriangles2D(uiTextVerts, "F3 to Randomize Heat Map", Vec2(20.f, 710.f), fontSize, Rgba8(0, 255, 0, 127));
+	AddVertsForTextTriangles2D(uiTextVerts, "Up/Down to Increase/Decrease Heat Map Range", Vec2(20.f, 680.f), fontSize, Rgba8(0, 255, 0, 127));
+	AddVertsForTextTriangles2D(uiTextVerts, "F1 to Toggle Goal Generation Type", Vec2(20.f, 650.f), fontSize, Rgba8(0, 255, 0, 127));
+	AddVertsForTextTriangles2D(uiTextVerts, "F2 to Toggle Solid Generation Type", Vec2(20.f, 620.f), fontSize, Rgba8(0, 255, 0, 127));
 	g_engine->m_renderer->BindTexture(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)uiTextVerts.size(), uiTextVerts.data());
 }
@@ -346,10 +357,28 @@ void GameHeatMap::RenderUI() const
 //-----------------------------------------------------------------------------------------------
 void GameHeatMap::RenderInfo() const
 {
+	std::string solidGenType;
+	switch (m_solidGenerationType)
+	{
+	case NO_SOLIDS_GENERATION:			solidGenType = "NO SOLIDS";		break;
+	case SPLATTERED_SOLIDS_GENERATION:	solidGenType = "SPLATTERED";	break;
+	case WORM_SOLIDS_GENERATION:		solidGenType = "WORM";			break;
+	}
+
+	std::string goalGenType;
+	switch (m_goalGenerationType)
+	{
+	case ONE_GOAL:		goalGenType = "ONE GOAL";	break;
+	case SPLATTERED:	goalGenType = "SPLATTERED"; break;
+	case WORM:			goalGenType = "WORM";		break;
+	}
+
 	std::vector<Vertex> infoVerts;
 	int const heatMapRange = (int)m_maxHeatMapRange;
 	float const fontSize = 20.f;
-	AddVertsForTextTriangles2D(infoVerts, Stringf("Heat Map Range - Start to Goal: %i", heatMapRange), Vec2(10.f, 10.f), fontSize, Rgba8::WHITE);
+	AddVertsForTextTriangles2D(infoVerts, Stringf("Heat Map Range - Start to Goal: %i", heatMapRange), Vec2(10.f, 70.f), fontSize, Rgba8::WHITE);
+	AddVertsForTextTriangles2D(infoVerts, "Solid Generation Type: " + solidGenType, Vec2(10.f, 40.f), fontSize, Rgba8::WHITE);
+	AddVertsForTextTriangles2D(infoVerts, "Goal Generation Type: " + goalGenType, Vec2(10.f, 10.f), fontSize, Rgba8::WHITE);
 
 	g_engine->m_renderer->BindTexture(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)infoVerts.size(), infoVerts.data());
@@ -358,7 +387,7 @@ void GameHeatMap::RenderInfo() const
 //-----------------------------------------------------------------------------------------------
 void GameHeatMap::SetNumGoalTiles(GoalTilesType numGoaltTiles)
 {
-	m_goalTilesType = numGoaltTiles;
+	m_goalGenerationType = numGoaltTiles;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -370,7 +399,7 @@ void GameHeatMap::SetSolidGenerationType(SolidGenerationType solidGenerationType
 //-----------------------------------------------------------------------------------------------
 GoalTilesType GameHeatMap::GetNumGoalTiles() const
 {
-	return m_goalTilesType;
+	return m_goalGenerationType;
 }
 
 //-----------------------------------------------------------------------------------------------

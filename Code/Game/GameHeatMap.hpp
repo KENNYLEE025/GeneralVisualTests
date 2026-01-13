@@ -17,17 +17,18 @@ enum SolidGenerationType
 //-----------------------------------------------------------------------------------------------
 enum GoalTilesType
 {
-	ONE,
+	ONE_GOAL,
 	SPLATTERED,
 	WORM,
-	NUM_START_TILES
+	NUM_GOALS_TYPE
 };
 
+//-----------------------------------------------------------------------------------------------
 enum WormType
 {
 	SOLID,
 	GOAL,
-	NUM_GOALS_TYPE
+	NUM_WORM_TYPE
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -37,36 +38,36 @@ public:
 	GameHeatMap();
 	~GameHeatMap();
 
-	void InitializeHeatMaps();
-	void InitializeHeatmapCamera();
+	void					InitializeHeatMaps();
+	void					InitializeHeatmapCamera();
 
-	std::vector<IntVec2> GenerateSplatteredGoalTileIndex(TileHeatMap* m_heatMap, std::vector<int> tileIndexes);
+	std::vector<IntVec2>	GenerateSplatteredGoalTileIndex(TileHeatMap* m_heatMap, std::vector<int> tileIndexes);
 
-	void Update(float deltaSeconds) override;
-	void UpdateHeatMapRange(float deltaSeconds);
+	void					Update(float deltaSeconds) override;
+	void					UpdateHeatMapRange(float deltaSeconds);
 
-	void ToggleSolidGenerationType(float deltaSeconds);
-	void ToggleGoalGenerationType(float deltaSeconds);
+	void					ToggleSolidGenerationType(float deltaSeconds);
+	void					ToggleGoalGenerationType(float deltaSeconds);
 
-	void RefreshHeatMapFromKeyboard(float deltaSeconds);
+	void					RefreshHeatMapFromKeyboard(float deltaSeconds);
 
-	void Render() const override;
-	void RenderHeatMap() const;
-	void RenderUI() const override;
-	void RenderInfo() const;
+	void					Render() const override;
+	void					RenderHeatMap() const;
+	void					RenderUI() const override;
+	void					RenderInfo() const;
 
 protected:
-	void SetNumGoalTiles(GoalTilesType numStartTiles);
-	void SetSolidGenerationType(SolidGenerationType solidGenerationType);
+	void					SetNumGoalTiles(GoalTilesType numStartTiles);
+	void					SetSolidGenerationType(SolidGenerationType solidGenerationType);
 
-	GoalTilesType GetNumGoalTiles() const;
-	SolidGenerationType GetSolidGenerationType() const;
+	GoalTilesType			GetNumGoalTiles() const;
+	SolidGenerationType		GetSolidGenerationType() const;
 
-	std::vector<IntVec2> GenerateWorms(std::vector<IntVec2> startTileIndex, int maxWormFuel, WormType wormType);
-	std::vector<IntVec2> GenerateScatteredSolids(std::vector<int>& tileIndexes, int numSolids);
+	std::vector<IntVec2>	GenerateWorms(std::vector<IntVec2> startTileIndex, int maxWormFuel, WormType wormType);
+	std::vector<IntVec2>	GenerateScatteredSolids(std::vector<int>& tileIndexes, int numSolids);
 
 private:
-	void InitializeHeatMapMode();
+	void					InitializeHeatMapMode();
 
 protected:
 	TileHeatMap* m_heatMap;		
@@ -74,11 +75,13 @@ protected:
 
 	IntVec2 m_dimensions;
 	int		m_goalTileCount		= DEFAULT_GOAL_TILE_COUNT;
-	int		m_numSolids = DEFAULT_NUM_SOLIDS;
+	int		m_numSolids			= DEFAULT_NUM_SOLIDS;
+	int		m_solidWormFuel		= DEFAULT_SOLID_WORM_FUEL;
+	int		m_goalWormFuel		= DEFAULT_GOAL_WORM_FUEL;
 	
 	Rgba8	m_heatMapStartColor = Rgba8::BLACK;
 	Rgba8	m_heatMapGoalColor	= Rgba8::GREEN;
-	Rgba8	m_solidColor		= Rgba8(63, 63, 63, 255);
+	Rgba8	m_solidColor		= Rgba8(32, 32, 32, 255);
 	
 	int		m_maxHeatMapRange	= 0;
 
@@ -88,6 +91,11 @@ private:
 	float	m_cameraScale		= 0.f;
 	bool	m_canReloadMap		= false;
 
+	float	m_inputTimer = 0.f;
+
 	SolidGenerationType		m_solidGenerationType	= NO_SOLIDS_GENERATION;
-	GoalTilesType			m_goalTilesType			= ONE;
+	GoalTilesType			m_goalGenerationType	= ONE_GOAL;
+
+	std::vector<IntVec2> m_solidTiles;
+	std::vector<IntVec2> m_goalTiles;
 };
