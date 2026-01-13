@@ -40,6 +40,7 @@ public:
 
 	void					InitializeHeatMaps();
 	void					InitializeHeatmapCamera();
+	void					SetTileSelector();
 
 	std::vector<IntVec2>	GenerateSplatteredGoalTileIndex(TileHeatMap* m_heatMap, std::vector<int> tileIndexes);
 
@@ -59,6 +60,7 @@ public:
 	void					RefreshHeatMapFromKeyboard(float deltaSeconds);
 	void					ModifyHeatMapFromInput(float deltaSeconds);
 	void					ReloadHeatMapCheck();
+	void					MoveReferenceTile(float deltaSeconds);
 
 	std::vector<IntVec2>	GetDefaultTiles() const;
 
@@ -68,6 +70,8 @@ public:
 	void					RenderHeatMap() const;
 	void					RenderUI() const override;
 	void					RenderInfo() const;
+	void					RenderTileSelection() const;
+	void					RenderTileInfoUI() const;
 
 protected:
 	void					SetNumGoalTiles(GoalTilesType numStartTiles);
@@ -112,4 +116,5 @@ private:
 	std::vector<IntVec2> m_solidTiles;
 	std::vector<IntVec2> m_goalTiles;
 	
+	IntVec2 m_tileSelection;
 };

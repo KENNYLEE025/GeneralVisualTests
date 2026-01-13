@@ -4,6 +4,8 @@
 #include "Game/GameCommon.hpp"
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
+#include "Engine/Core/StringUtils.hpp"
+#include "Engine/Math/MathUtils.hpp"
 #include "Engine/Renderer/SimpleTriangleFont.hpp"
 
 //-----------------------------------------------------------------------------------------------
@@ -12,6 +14,7 @@ GameHeatMap::GameHeatMap()
 	m_canReloadMap = false;
 	InitializeHeatMapMode();
 	InitializeHeatMaps();
+	SetTileSelector();
 	Game::InitializeCameras();
 	InitializeHeatmapCamera();	
 }
@@ -251,10 +254,19 @@ void GameHeatMap::InitializeHeatmapCamera()
 }
 
 //-----------------------------------------------------------------------------------------------
+void GameHeatMap::SetTileSelector()
+{
+	int tileCenterX = NUM_HEATMAP_DIMENSIONS_X / 2;
+	int tileCenterY = NUM_HEATMAP_DIMENSIONS_Y / 2;
+	m_tileSelection = IntVec2(tileCenterX, tileCenterY);
+}
+
+//-----------------------------------------------------------------------------------------------
 void GameHeatMap::Update(float deltaSeconds)
 {
 	UpdateHeatMapRange(deltaSeconds);
 
+	MoveReferenceTile(deltaSeconds);
 	ToggleSolidGenerationType(deltaSeconds);	
 	ToggleGoalGenerationType(deltaSeconds);
 	ModifyHeatMapFromInput(deltaSeconds);
@@ -274,6 +286,29 @@ void GameHeatMap::ReloadHeatMapCheck()
 		InitializeHeatMaps();
 		m_canReloadMap = false;
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameHeatMap::MoveReferenceTile([[maybe_unused]] float deltaSeconds)
+{
+	IntVec2 direction = IntVec2(0, 0);
+	if (g_engine->m_input->wasKeyJustPressed('A'))
+	{
+		direction = IntVec2(-1, 0);
+	}
+	if (g_engine->m_input->wasKeyJustPressed('D'))
+	{
+		direction = IntVec2(1, 0);
+	}
+	if (g_engine->m_input->wasKeyJustPressed('W'))
+	{
+		direction = IntVec2(0, 1);
+	}
+	if (g_engine->m_input->wasKeyJustPressed('S'))
+	{
+		direction = IntVec2(0, -1);
+	}
+	m_tileSelection += direction;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -362,7 +397,6 @@ void GameHeatMap::ToggleGoalGenerationType([[maybe_unused]] float deltaSeconds)
 //-----------------------------------------------------------------------------------------------
 void GameHeatMap::ModifyHeatMapSolidTileCount(int amount)
 {
-	
 	if ((int)m_solidTiles.size() + amount < 0)
 	{
 		return;
@@ -447,11 +481,13 @@ void GameHeatMap::Render() const
 	// Game Camera
 	g_engine->m_renderer->BeginCamera(*m_gameCamera);
 	RenderHeatMap();
+	RenderTileSelection();
 	g_engine->m_renderer->EndCamera(*m_gameCamera);
 
 	// UI Camera
 	g_engine->m_renderer->BeginCamera(*m_screenCamera);
 	RenderInfo();
+	RenderTileInfoUI();
 	RenderUI();
 	g_engine->m_renderer->EndCamera(*m_screenCamera);
 }
@@ -515,6 +551,47 @@ void GameHeatMap::RenderInfo() const
 
 	g_engine->m_renderer->BindTexture(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)infoVerts.size(), infoVerts.data());
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameHeatMap::RenderTileSelection() const
+{
+	Rgba8 const invertedColor = m_heatMapGoalColor.InvertColor();
+	
+	std::vector<Vertex> tileSelectionVerts;
+
+	float const xBottomLeftSelectionBox		= RangeMapClamped(static_cast<float>(m_tileSelection.x), 0.f, static_cast<float>(m_dimensions.x), 0.f, NUM_HEATMAP_DIMENSIONS_X);
+	float const yBottomLeftSelectionBox		= RangeMapClamped(static_cast<float>(m_tileSelection.y), 0.f, static_cast<float>(m_dimensions.y), 0.f, NUM_HEATMAP_DIMENSIONS_Y);
+	float const xTopRightSelectionBox		= RangeMapClamped(static_cast<float>(m_tileSelection.x + 1.f), 0.f, static_cast<float>(m_dimensions.x), 0.f, NUM_HEATMAP_DIMENSIONS_X);
+	float const yTopRightSelectionBox		= RangeMapClamped(static_cast<float>(m_tileSelection.y + 1.f), 0.f, static_cast<float>(m_dimensions.y), 0.f, NUM_HEATMAP_DIMENSIONS_Y);
+
+	AABB2 const tileBox = AABB2(xBottomLeftSelectionBox, yBottomLeftSelectionBox, xTopRightSelectionBox, yTopRightSelectionBox);
+	AddVertsForAABB2D(tileSelectionVerts, tileBox, invertedColor);
+
+	g_engine->m_renderer->BindTexture(nullptr);
+	g_engine->m_renderer->DrawVertexArray((int)tileSelectionVerts.size(), tileSelectionVerts.data());
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameHeatMap::RenderTileInfoUI() const
+{
+	const float fontSize = 20.f;
+	const int index = m_solidMap->GetIndexFromCoords(m_tileSelection);
+	if (index < 0 || index >= m_dimensions.x * m_dimensions.y)
+	{
+		ERROR_AND_DIE(Stringf("Cannot render tile info for Tile: %i, %i", m_tileSelection.x, m_tileSelection.y));
+		return;
+	}
+
+	const float heatValue = m_heatMap->GetHeatValue(index);
+
+
+	std::vector<Vertex> tileInfoUIVerts;
+	AddVertsForTextTriangles2D(tileInfoUIVerts, Stringf("Tile Coords: (%i, %i)", m_tileSelection.x, m_tileSelection.y), Vec2(10.f, 130.f), fontSize, Rgba8::WHITE);
+	AddVertsForTextTriangles2D(tileInfoUIVerts, Stringf("Tile Value: %.0f", heatValue), Vec2(10.f, 100.f), fontSize, Rgba8::WHITE);
+
+	g_engine->m_renderer->BindTexture(nullptr);
+	g_engine->m_renderer->DrawVertexArray((int)tileInfoUIVerts.size(), tileInfoUIVerts.data());
 }
 
 //-----------------------------------------------------------------------------------------------
