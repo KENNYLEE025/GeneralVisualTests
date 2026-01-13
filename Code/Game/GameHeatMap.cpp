@@ -19,8 +19,8 @@ GameHeatMap::GameHeatMap()
 //-----------------------------------------------------------------------------------------------
 GameHeatMap::~GameHeatMap()
 {
-	solidTiles.clear();
-	goalTiles.clear();
+	m_solidTiles.clear();
+	m_goalTiles.clear();
 
 	delete m_heatMap;
 	m_heatMap = nullptr;
