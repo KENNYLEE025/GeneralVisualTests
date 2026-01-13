@@ -35,8 +35,8 @@ GameHeatMap::~GameHeatMap()
 //-----------------------------------------------------------------------------------------------
 void GameHeatMap::InitializeHeatMapMode()
 {
-	m_goalGenerationType	= WORM;
-	m_solidGenerationType	= WORM_SOLIDS_GENERATION;
+	m_goalGenerationType	= ONE_GOAL;
+	m_solidGenerationType	= SPLATTERED_SOLIDS_GENERATION;
 	m_numSolids				= DEFAULT_NUM_SOLIDS;
 	m_solidWormFuel			= DEFAULT_SOLID_WORM_FUEL;
 	m_goalWormFuel			= DEFAULT_GOAL_WORM_FUEL;
@@ -205,6 +205,7 @@ void GameHeatMap::InitializeHeatMaps()
 
 		for (IntVec2 wormCoords : wormPositions)
 		{
+			m_solidMap->SetHeatValue(wormCoords, SOLID_TILE);
 			goalTileIndex.push_back(wormCoords);
 		}
 
@@ -216,6 +217,8 @@ void GameHeatMap::InitializeHeatMaps()
 		m_goalTileCount = 1;
 	}
 	}
+
+	m_goalTiles = goalTileIndex;
 
 	// Populate distance field
 	m_heatMap->PopulateDistanceField(*m_solidMap, goalTileIndex);
@@ -254,8 +257,15 @@ void GameHeatMap::Update(float deltaSeconds)
 
 	ToggleSolidGenerationType(deltaSeconds);	
 	ToggleGoalGenerationType(deltaSeconds);
-	RefreshHeatMapFromKeyboard(deltaSeconds);
+	ModifyHeatMapFromInput(deltaSeconds);
 
+	RefreshHeatMapFromKeyboard(deltaSeconds);
+	ReloadHeatMapCheck();
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameHeatMap::ReloadHeatMapCheck()
+{
 	if (m_canReloadMap)
 	{
 		delete m_heatMap;
@@ -263,6 +273,57 @@ void GameHeatMap::Update(float deltaSeconds)
 
 		InitializeHeatMaps();
 		m_canReloadMap = false;
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+std::vector<IntVec2> GameHeatMap::GetDefaultTiles() const
+{
+	std::vector<IntVec2> defaultTiles;
+
+	for (int tileIndex = 0; tileIndex < m_dimensions.x * m_dimensions.y; tileIndex++)
+	{
+		IntVec2 currentTile = m_solidMap->GetCoordsFromIndex(tileIndex);
+		
+		bool isSolid = false;
+		for (IntVec2 const& solidTile : m_solidTiles)
+		{
+			if (currentTile == solidTile)
+			{
+				isSolid = true;
+				break;
+			}
+		}
+
+		bool isGoal = false;
+		for (IntVec2 const& goalTile : m_goalTiles)
+		{
+			if (currentTile == goalTile)
+			{
+				isGoal = true;
+				break;
+			}
+		}
+
+		if (!isSolid && !isGoal)
+		{
+			defaultTiles.push_back(currentTile);
+		}
+	}
+
+	return defaultTiles;
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameHeatMap::ModifyHeatMapFromInput([[maybe_unused]] float deltaSeconds)
+{	
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_MINUS))
+	{
+		ModifyHeatMapSolidTileCount(-1);
+	}
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_PLUS))
+	{
+		ModifyHeatMapSolidTileCount(1);
 	}
 }
 
@@ -296,6 +357,78 @@ void GameHeatMap::ToggleGoalGenerationType([[maybe_unused]] float deltaSeconds)
 		m_goalGenerationType = static_cast<GoalTilesType>((m_goalGenerationType + NUM_GOALS_TYPE + 1) % NUM_GOALS_TYPE);
 		m_canReloadMap = true;
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameHeatMap::ModifyHeatMapSolidTileCount(int amount)
+{
+	
+	if ((int)m_solidTiles.size() + amount < 0)
+	{
+		return;
+	}
+
+	int absoluteAmount = abs(amount);
+
+	for (int i = 0; i < absoluteAmount; i++)
+	{
+		if (amount < 0)
+		{
+			IntVec2 removedSolidTile = m_solidTiles.back();
+			m_solidTiles.pop_back();
+			m_solidMap->SetHeatValue(removedSolidTile, 0.f);
+		}
+		else
+		{
+			std::vector<IntVec2> defaultTiles = GetDefaultTiles();
+			if (defaultTiles.empty())
+			{
+				return;
+			}
+
+			int randomIndex = g_rng->RollRandomIntInRange(0, (int)defaultTiles.size() - 1);
+			IntVec2 const chosenTile = defaultTiles[randomIndex];
+			m_solidTiles.push_back(chosenTile);
+			m_solidMap->SetHeatValue(chosenTile, SOLID_TILE);
+		}
+	}
+
+	RegenerateHeatMapFromTiles();
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameHeatMap::ModifyHeatMapGoalTileCount(int amount)
+{
+	if ((int)m_goalTiles.size() - amount <= 0)
+	{
+		return;
+	}
+
+	for (int i = 0; i < amount; i++)
+	{
+		m_goalTiles.pop_back();
+	}
+
+	RegenerateHeatMapFromTiles();
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameHeatMap::RegenerateHeatMapFromTiles()
+{
+	// Reset maps
+	m_solidMap->SetAllValues(0.f);
+	m_heatMap->SetAllValues(SOLID_TILE);
+
+	// Reapply solids
+	for (IntVec2 const& solid : m_solidTiles)
+	{
+		m_solidMap->SetHeatValue(solid, SOLID_TILE);
+	}
+
+	// Recompute distance field
+	m_heatMap->PopulateDistanceField(*m_solidMap, m_goalTiles);
+
+	m_maxHeatMapRange = m_heatMap->GetHeatMapMaxNonSolidValue();
 }
 
 //-----------------------------------------------------------------------------------------------

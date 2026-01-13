@@ -46,11 +46,24 @@ public:
 	void					Update(float deltaSeconds) override;
 	void					UpdateHeatMapRange(float deltaSeconds);
 
+	//---------------------------------------------------------------------------------------
+	// Enum state changes - Solid + Goal
 	void					ToggleSolidGenerationType(float deltaSeconds);
 	void					ToggleGoalGenerationType(float deltaSeconds);
 
+	//---------------------------------------------------------------------------------------
+	// HeatMap Modifications
+	void					ModifyHeatMapSolidTileCount(int amount);
+	void					ModifyHeatMapGoalTileCount(int amount);
+	void					RegenerateHeatMapFromTiles();
 	void					RefreshHeatMapFromKeyboard(float deltaSeconds);
+	void					ModifyHeatMapFromInput(float deltaSeconds);
+	void					ReloadHeatMapCheck();
 
+	std::vector<IntVec2>	GetDefaultTiles() const;
+
+	//---------------------------------------------------------------------------------------
+	// Render Functions
 	void					Render() const override;
 	void					RenderHeatMap() const;
 	void					RenderUI() const override;
@@ -98,4 +111,5 @@ private:
 
 	std::vector<IntVec2> m_solidTiles;
 	std::vector<IntVec2> m_goalTiles;
+	
 };
