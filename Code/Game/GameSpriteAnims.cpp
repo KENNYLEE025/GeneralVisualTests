@@ -79,7 +79,7 @@ void GameSpriteAnims::UpdateFromInput([[maybe_unused]] float deltaSeconds)
 {
 	if (g_engine->m_input->wasKeyJustPressed('R'))
 	{
-		m_nonLoopSeconds = 0;
+		m_nonLoopSeconds = 0.f;
 	}
 
 	if (g_engine->m_input->wasKeyJustPressed('A'))

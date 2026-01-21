@@ -38,6 +38,8 @@ public:
 	GameHeatMap();
 	~GameHeatMap();
 
+	//---------------------------------------------------------------------------------------
+	// Heat Map Construction
 	void					InitializeHeatMaps();
 	void					InitializeHeatmapCamera();
 	void					SetTileSelector();
@@ -74,12 +76,17 @@ public:
 	void					RenderTileInfoUI() const;
 
 protected:
+	
+	//---------------------------------------------------------------------------------------
+	// Private Variables' Helper functions
 	void					SetNumGoalTiles(GoalTilesType numStartTiles);
 	void					SetSolidGenerationType(SolidGenerationType solidGenerationType);
 
 	GoalTilesType			GetNumGoalTiles() const;
 	SolidGenerationType		GetSolidGenerationType() const;
 
+	//---------------------------------------------------------------------------------------
+	// Solid Value Generation
 	std::vector<IntVec2>	GenerateWorms(std::vector<IntVec2> startTileIndex, int maxWormFuel, WormType wormType);
 	std::vector<IntVec2>	GenerateScatteredSolids(std::vector<int>& tileIndexes, int numSolids);
 
@@ -108,7 +115,7 @@ private:
 	float	m_cameraScale		= 0.f;
 	bool	m_canReloadMap		= false;
 
-	float	m_inputTimer = 0.f;
+	float	m_inputTimer		= 0.f;
 
 	SolidGenerationType		m_solidGenerationType	= NO_SOLIDS_GENERATION;
 	GoalTilesType			m_goalGenerationType	= ONE_GOAL;
