@@ -16,10 +16,11 @@ App::App()
 {
 	EngineConfig config;
 	config.m_windowConfig.m_clientAspect = 2.f;
-	config.m_windowConfig.m_windowTitle = "ProtoGame 2D";
+	config.m_windowConfig.m_windowTitle = "General Visual Sandbox";
 
 	g_engine = new Engine(config);
-	m_game = new Game();
+	m_game = m_game->CreateNewGameOfType(m_gamemode);
+	m_game->Startup();
 }
 
 //-------------------------------------------------------------------------
@@ -82,6 +83,38 @@ void App::Update(float deltaSeconds)
 }
 
 //-------------------------------------------------------------------------
+void App::UpdateGamemodeFromKeyboard([[maybe_unused]] float deltaSeconds)
+{
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_F6))
+	{
+		m_gamemode = static_cast<GameMode>((m_gamemode + NUM_GAMEMODES - 1) % NUM_GAMEMODES);
+		if (m_game)
+		{
+			m_game->Shutdown();
+			delete m_game;
+			m_game = nullptr;
+
+			m_game = m_game->CreateNewGameOfType(m_gamemode);
+			m_game->Startup();
+		}
+	}
+
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_F7))
+	{
+		m_gamemode = static_cast<GameMode>((m_gamemode + NUM_GAMEMODES + 1) % NUM_GAMEMODES);
+		if (m_game)
+		{
+			m_game->Shutdown();
+			delete m_game;
+			m_game = nullptr;
+
+			m_game = m_game->CreateNewGameOfType(m_gamemode);
+			m_game->Startup();
+		}
+	}
+}
+
+//-------------------------------------------------------------------------
 void App::Render() const
 {
 	Rgba8 clearColor{ 0 , 0 , 0, 255 };				
@@ -90,7 +123,7 @@ void App::Render() const
 }
 
 //-------------------------------------------------------------------------
-void App::UpdateInputFromKeyboard([[maybe_unused]] float deltaSeconds)
+void App::UpdateInputFromKeyboard(float deltaSeconds)
 {
 	m_isSlowMo = g_engine->m_input->isKeyDown('T');
 
@@ -103,10 +136,16 @@ void App::UpdateInputFromKeyboard([[maybe_unused]] float deltaSeconds)
 		m_isPaused = false;
 		m_pauseAfterNextUpdate = true;
 	}
-	if (g_engine->m_input->wasKeyJustPressed(119))			
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_F8))			
 	{
 		delete m_game;
 		m_game = nullptr;
-		m_game = new Game();
+		m_game = m_game->CreateNewGameOfType(GAMEMODE_SPRITE_ANIMS);
 	}
+	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
+	{
+		g_app->SetIsQuitting();
+	}
+
+	UpdateGamemodeFromKeyboard(deltaSeconds);
 }

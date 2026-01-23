@@ -6,8 +6,7 @@
 #include "Engine/Core/EngineCommon.hpp"
 
 //-----------------------------------------------------------------------------------------------
-int WINAPI WinMain( HINSTANCE applicationInstanceHandle, HINSTANCE, LPSTR commandLineString, int )
-{
+int WINAPI WinMain( HINSTANCE applicationInstanceHandle, HINSTANCE, LPSTR commandLineString, int ){
 	UNUSED(applicationInstanceHandle);
 	UNUSED( commandLineString );
 

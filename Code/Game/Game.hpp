@@ -6,15 +6,16 @@
 
 //-----------------------------------------------------------------------------------------------
 class App;
-class Entity;
-class Debris;
+
 
 //-----------------------------------------------------------------------------------------------
-enum GameStates
+enum GameMode
 {
-	ATTRACTION_STATE,
-	INGAME_STATE,
-	GAME_STATE_SIZE
+	GAMEMODE_SPRITE_ANIMS,
+	GAMEMODE_TEXTURES,
+	GAMEMODE_TEXTBOX,
+	GAMEMODE_HEATMAP,
+	NUM_GAMEMODES
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -24,33 +25,25 @@ public:
 	Game();
 	~Game();
 
-	void			Update(float deltaSeconds);
-	void			Render() const;
+	Game*			CreateNewGameOfType(GameMode type);
+
+	virtual void	Update(float deltaSeconds);
+	virtual void	Render() const;
+	virtual void	RenderUI() const;
+
+
+	void			Startup();
+	void			Shutdown();
 
 public:
 	Camera*			m_playerViewCamera									= nullptr;
 	Camera*			m_screenCamera										= nullptr;
 
 	Game*			m_game												= nullptr;
-	GameStates		m_gameState											= ATTRACTION_STATE;
 
 	bool			m_tempPauseInput									= false;
 
-	SoundID			m_menuMusicLoop										= MISSING_SOUND_ID;
-	SoundID			m_gameMusicLoop										= MISSING_SOUND_ID;
-
-	SoundPlaybackID m_musicChannel										= MISSING_SOUND_ID;
-
 protected:
-	void			UpdateAttractMode(float deltaSeconds);
-	void			RenderAttractMode() const;
-
-	void			RenderUI() const;
-
-private:
-	void			InitializeSounds();
 	void			InitializeCameras();
-
-	void			ShutdownAudio();
 	void			ShutdownCameras();
 };

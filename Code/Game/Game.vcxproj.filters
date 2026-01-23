@@ -14,6 +14,9 @@
     <Filter Include="Gameplay\GameConfig">
       <UniqueIdentifier>{dacd2c51-6d10-4de0-ad41-4212e35ddf49}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Gameplay\GameMode">
+      <UniqueIdentifier>{d26f4b47-66d3-42fc-8fd9-c4bf293fa0d7}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Main_Windows.cpp">
@@ -28,6 +31,18 @@
     <ClCompile Include="GameCommon.cpp">
       <Filter>Gameplay\GameConfig</Filter>
     </ClCompile>
+    <ClCompile Include="GameTextures.cpp">
+      <Filter>Gameplay\GameMode</Filter>
+    </ClCompile>
+    <ClCompile Include="GameSpriteAnims.cpp">
+      <Filter>Gameplay\GameMode</Filter>
+    </ClCompile>
+    <ClCompile Include="GameTextBox.cpp">
+      <Filter>Gameplay\GameMode</Filter>
+    </ClCompile>
+    <ClCompile Include="GameHeatMap.cpp">
+      <Filter>Gameplay\GameMode</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="App.hpp">
@@ -41,6 +56,18 @@
     </ClInclude>
     <ClInclude Include="GameCommon.hpp">
       <Filter>Gameplay\GameConfig</Filter>
+    </ClInclude>
+    <ClInclude Include="GameTextures.hpp">
+      <Filter>Gameplay\GameMode</Filter>
+    </ClInclude>
+    <ClInclude Include="GameSpriteAnims.hpp">
+      <Filter>Gameplay\GameMode</Filter>
+    </ClInclude>
+    <ClInclude Include="GameTextBox.hpp">
+      <Filter>Gameplay\GameMode</Filter>
+    </ClInclude>
+    <ClInclude Include="GameHeatMap.hpp">
+      <Filter>Gameplay\GameMode</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

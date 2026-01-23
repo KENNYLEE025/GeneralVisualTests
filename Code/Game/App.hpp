@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Game/Game.hpp"
 #include "Engine/Math/RandomNumberGenerator.hpp"
 
 //-----------------------------------------------------------------------------------------------
@@ -24,6 +25,7 @@ public:
 	void	RunFrame();
 
 	void	Update(float deltaSeconds);
+	void	UpdateGamemodeFromKeyboard(float deltaSeconds);
 	void	Render() const;
 
 	void	SetIsQuitting();
@@ -35,6 +37,8 @@ public:
 public:
 	Game*	m_game = nullptr;
 	Camera* m_worldCamera = nullptr;
+
+	GameMode m_gamemode = GAMEMODE_SPRITE_ANIMS;
 
 	bool	m_isQuitting = false;
 	bool	m_isPaused = false;
