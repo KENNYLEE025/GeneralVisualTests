@@ -585,7 +585,6 @@ void GameHeatMap::RenderTileInfoUI() const
 
 	const float heatValue = m_heatMap->GetHeatValue(index);
 
-
 	std::vector<Vertex> tileInfoUIVerts;
 	AddVertsForTextTriangles2D(tileInfoUIVerts, Stringf("Tile Coords: (%i, %i)", m_tileSelection.x, m_tileSelection.y), Vec2(10.f, 130.f), fontSize, Rgba8::WHITE);
 	AddVertsForTextTriangles2D(tileInfoUIVerts, Stringf("Tile Value: %.0f", heatValue), Vec2(10.f, 100.f), fontSize, Rgba8::WHITE);
