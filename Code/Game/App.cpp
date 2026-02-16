@@ -40,6 +40,11 @@ void App::SetIsQuitting()
 }
 
 //-------------------------------------------------------------------------
+void App::InitializeConfig()
+{
+}
+
+//-------------------------------------------------------------------------
 void App::RunFrame()
 {
 	float timeNow = (float)GetCurrentTimeSeconds();

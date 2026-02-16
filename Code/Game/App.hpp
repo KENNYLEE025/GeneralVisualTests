@@ -22,29 +22,30 @@ public:
 	App();
 	~App();
 
-	void	RunFrame();
+	void		InitializeConfig();
+	void		RunFrame();
 
-	void	Update(float deltaSeconds);
-	void	UpdateGamemodeFromKeyboard(float deltaSeconds);
-	void	Render() const;
+	void		Update(float deltaSeconds);
+	void		UpdateGamemodeFromKeyboard(float deltaSeconds);
+	void		Render() const;
 
-	void	SetIsQuitting();
-	bool	IsQuitting() const;
+	void		SetIsQuitting();
+	bool		IsQuitting() const;
 
 
-	void	UpdateInputFromKeyboard(float deltaSeconds);
+	void		UpdateInputFromKeyboard(float deltaSeconds);
 
 public:
-	Game*	m_game = nullptr;
-	Camera* m_worldCamera = nullptr;
+	Game*		m_game = nullptr;
+	Camera*		m_worldCamera = nullptr;
 
-	GameMode m_gamemode = GAMEMODE_SPRITE_ANIMS;
+	GameMode	m_gamemode = GAMEMODE_SPRITE_ANIMS;
 
-	bool	m_isQuitting = false;
-	bool	m_isPaused = false;
-	bool	m_isSlowMo = false;	
-	bool	m_pauseAfterNextUpdate = false;
+	bool		m_isQuitting = false;
+	bool		m_isPaused = false;
+	bool		m_isSlowMo = false;	
+	bool		m_pauseAfterNextUpdate = false;
 
-	float	m_timeLastFrame = 0.f;
-	float	m_timer = 0.f;
+	float		m_timeLastFrame = 0.f;
+	float		m_timer = 0.f;
 };
