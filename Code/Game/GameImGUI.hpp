@@ -3,6 +3,7 @@
 #include "Game/Game.hpp"
 
 #include "ThirdParty/ImGui/imgui.h"
+#include "ThirdParty/ImGui/ImGuiFileDialog.h"
 
 #include <vector>
 
@@ -55,7 +56,7 @@ private:
 	ImGuiLayoutContext	GetImGuiLayoutContext(Camera const& screenCamera);
 	ImVec2				ConvertUIPositionToImGui(Vec2 const& uiPosition, ImGuiLayoutContext const& context);
 	ImVec2				ConvertUISizeToImGui(Vec2 const& uiSize, ImGuiLayoutContext const& context);
-
+	void				ImGui_SetNextFileDialogBounds(Vec2 const& uiPosition, Vec2 const& uiSize);
 	void				AddMessageToLog(std::string messageText);
 	void				AddWarningToLog(std::string warningText);
 	void				AddErrorToLog(std::string errorText);
@@ -64,8 +65,12 @@ private:
 	std::string			GetDateAsString() const;
 
 	// On Event - ImGui Selection
+	void				ImGui_ImportSchematicWindow();
+	void				ImGui_SaveSchematicWindow();
+	void				ImGui_SaveSchematic();
 	void				ImGui_SaveLogs();
 	void				ImGui_ClearLogs();
+
 
 public:
 	ImGuiLayoutContext m_context;

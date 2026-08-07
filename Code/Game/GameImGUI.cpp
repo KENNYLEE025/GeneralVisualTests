@@ -58,6 +58,10 @@ void GameImGUI::Update_ImGUI(float deltaSeconds)
 	Update_ImGUI_MainMenuBar();
 	Update_ImGUI_Hotbar();
 	if (m_canShowLogGUI)	Update_ImGUI_Log();
+
+	// Shows up if user selects option to open up a window
+	ImGui_ImportSchematicWindow();	// Shows up if File -> Import Schematic Window is activated; TODO: Be more consistent with boolean checks for this type of architecture
+	ImGui_SaveSchematicWindow();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -105,6 +109,14 @@ void GameImGUI::Update_ImGUI_File()
 	//ImGui::PushFont(m_boldFont);
 	if (ImGui::BeginMenu("File"))
 	{
+		if (ImGui::MenuItem("Import Schematic"))
+		{
+			AddMessageToLog("Import Schematic");
+
+			// TODO: Change File Extensions
+			ImGuiFileDialog::Instance()->OpenDialog("ImportSchematicDialogKey", "Choose Schematic", ".md,.schematic,.txt,.xml");
+		}
+
 		if (ImGui::MenuItem("Save Selection"))
 		{
 			AddWarningToLog("Save Selection - Must use Save Selection As first");
@@ -113,6 +125,8 @@ void GameImGUI::Update_ImGUI_File()
 		if (ImGui::MenuItem("Save Selection As"))
 		{
 			AddMessageToLog("Save Selection As");
+
+			ImGuiFileDialog::Instance()->OpenDialog("SaveSelectionAsDialogKey", "Save Selection As", ".schematic");
 		}
 
 		ImGui::Separator();
@@ -134,13 +148,6 @@ void GameImGUI::Update_ImGUI_File()
 		{
 			AddMessageToLog("Clearing Logs");
 			ImGui_ClearLogs();
-		}
-
-		ImGui::Separator();
-
-		if (ImGui::MenuItem("Import Schematic"))
-		{
-			AddMessageToLog("Import Schematic");
 		}
 		
 		ImGui::Separator();
@@ -391,6 +398,18 @@ ImVec2 GameImGUI::ConvertUISizeToImGui(Vec2 const& uiSize, ImGuiLayoutContext co
 }
 
 //-----------------------------------------------------------------------------------------------
+void GameImGUI::ImGui_SetNextFileDialogBounds(Vec2 const& uiPosition, Vec2 const& uiSize)
+{
+	ImGuiLayoutContext layout = GetImGuiLayoutContext(*m_screenCamera);
+
+	ImVec2 position = ConvertUIPositionToImGui(uiPosition, layout);
+	ImVec2 size = ConvertUISizeToImGui(uiSize, layout);
+
+	ImGui::SetNextWindowPos(position, ImGuiCond_Appearing);
+	ImGui::SetNextWindowSize(size, ImGuiCond_Appearing);
+}
+
+//-----------------------------------------------------------------------------------------------
 void GameImGUI::AddMessageToLog(std::string messageText)
 {
 	m_lineMessages.push_back(GetDateTimeAsString() + IM_GUI_MESSAGE + messageText);
@@ -436,6 +455,69 @@ std::string GameImGUI::GetDateAsString() const
 	formattedDate << std::put_time(&localTime, "%Y-%m-%d");
 
 	return formattedDate.str();
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameImGUI::ImGui_ImportSchematicWindow()
+{
+	static const std::string dialogKey = "ImportSchematicDialogKey";
+
+	ImGuiLayoutContext layout = GetImGuiLayoutContext(*m_screenCamera);
+
+	Vec2 cameraSize			= layout.m_uiDimensions;
+	Vec2 dialogPosition		= Vec2(cameraSize.x * 0.25f, cameraSize.y * 0.75f);
+	Vec2 dialogSize			= Vec2(cameraSize.x * 0.5f, cameraSize.y * 0.5f);
+
+	ImGui_SetNextFileDialogBounds(dialogPosition, dialogSize);
+
+
+	if (ImGuiFileDialog::Instance()->Display(dialogKey))
+	{
+		if (ImGuiFileDialog::Instance()->IsOk())
+		{
+			std::string filePath = ImGuiFileDialog::Instance()->GetFilePathName();
+			AddMessageToLog("Importing: " + filePath);
+
+			// TODO: Execute Import
+
+		}
+
+		ImGuiFileDialog::Instance()->Close();
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameImGUI::ImGui_SaveSchematicWindow()
+{
+	static const std::string dialogKey = "SaveSelectionAsDialogKey";
+
+	ImGuiLayoutContext layout = GetImGuiLayoutContext(*m_screenCamera);
+
+	Vec2 cameraSize = layout.m_uiDimensions;
+	Vec2 dialogPosition = Vec2(cameraSize.x * 0.25f, cameraSize.y * 0.75f);
+	Vec2 dialogSize = Vec2(cameraSize.x * 0.5f, cameraSize.y * 0.5f);
+
+	ImGui_SetNextFileDialogBounds(dialogPosition, dialogSize);
+
+
+	if (ImGuiFileDialog::Instance()->Display(dialogKey))
+	{
+		if (ImGuiFileDialog::Instance()->IsOk())
+		{
+			std::string filePath = ImGuiFileDialog::Instance()->GetFilePathName();
+			AddMessageToLog("Importing: " + filePath);
+
+			// TODO: Execute Import
+
+		}
+
+		ImGuiFileDialog::Instance()->Close();
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameImGUI::ImGui_SaveSchematic()
+{
 }
 
 //-----------------------------------------------------------------------------------------------
