@@ -5,17 +5,23 @@
       <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
       <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
     </Filter>
-    <Filter Include="Gameplay">
+    <Filter Include="Simulations">
       <UniqueIdentifier>{83368451-46cf-4881-b6de-0278c99caf93}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Gameplay\GameHandler">
+    <Filter Include="Simulations\GameHandler">
       <UniqueIdentifier>{63d4efea-42fe-425a-b3f5-1df93b2407ba}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Gameplay\GameConfig">
+    <Filter Include="Simulations\GameConfig">
       <UniqueIdentifier>{dacd2c51-6d10-4de0-ad41-4212e35ddf49}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Gameplay\GameMode">
+    <Filter Include="Simulations\GameMode">
       <UniqueIdentifier>{d26f4b47-66d3-42fc-8fd9-c4bf293fa0d7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Simulations\HotbarSystem">
+      <UniqueIdentifier>{78462391-5719-4057-8b69-aefc2d17e823}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Simulations\ImGuiSystem">
+      <UniqueIdentifier>{4dc7b703-f869-44d2-92e1-4d4ac9f6cb8a}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -23,51 +29,81 @@
       <Filter>Framework</Filter>
     </ClCompile>
     <ClCompile Include="App.cpp">
-      <Filter>Gameplay\GameHandler</Filter>
+      <Filter>Simulations\GameHandler</Filter>
     </ClCompile>
     <ClCompile Include="Game.cpp">
-      <Filter>Gameplay\GameHandler</Filter>
+      <Filter>Simulations\GameHandler</Filter>
     </ClCompile>
     <ClCompile Include="GameCommon.cpp">
-      <Filter>Gameplay\GameConfig</Filter>
+      <Filter>Simulations\GameConfig</Filter>
     </ClCompile>
     <ClCompile Include="GameTextures.cpp">
-      <Filter>Gameplay\GameMode</Filter>
+      <Filter>Simulations\GameMode</Filter>
     </ClCompile>
     <ClCompile Include="GameSpriteAnims.cpp">
-      <Filter>Gameplay\GameMode</Filter>
+      <Filter>Simulations\GameMode</Filter>
     </ClCompile>
     <ClCompile Include="GameTextBox.cpp">
-      <Filter>Gameplay\GameMode</Filter>
+      <Filter>Simulations\GameMode</Filter>
     </ClCompile>
     <ClCompile Include="GameHeatMap.cpp">
-      <Filter>Gameplay\GameMode</Filter>
+      <Filter>Simulations\GameMode</Filter>
+    </ClCompile>
+    <ClCompile Include="GameNoise2D.cpp">
+      <Filter>Simulations\GameMode</Filter>
+    </ClCompile>
+    <ClCompile Include="GameNoise3D.cpp">
+      <Filter>Simulations\GameMode</Filter>
+    </ClCompile>
+    <ClCompile Include="Player.cpp">
+      <Filter>Simulations\GameHandler</Filter>
+    </ClCompile>
+    <ClCompile Include="GameImGUI.cpp">
+      <Filter>Simulations\GameMode</Filter>
+    </ClCompile>
+    <ClCompile Include="HotbarSystem.cpp">
+      <Filter>Simulations\HotbarSystem</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="App.hpp">
-      <Filter>Gameplay\GameHandler</Filter>
+      <Filter>Simulations\GameHandler</Filter>
     </ClInclude>
     <ClInclude Include="Game.hpp">
-      <Filter>Gameplay\GameHandler</Filter>
+      <Filter>Simulations\GameHandler</Filter>
     </ClInclude>
     <ClInclude Include="EngineBuildPreferences.hpp">
-      <Filter>Gameplay\GameHandler</Filter>
+      <Filter>Simulations\GameHandler</Filter>
     </ClInclude>
     <ClInclude Include="GameCommon.hpp">
-      <Filter>Gameplay\GameConfig</Filter>
+      <Filter>Simulations\GameConfig</Filter>
     </ClInclude>
     <ClInclude Include="GameTextures.hpp">
-      <Filter>Gameplay\GameMode</Filter>
+      <Filter>Simulations\GameMode</Filter>
     </ClInclude>
     <ClInclude Include="GameSpriteAnims.hpp">
-      <Filter>Gameplay\GameMode</Filter>
+      <Filter>Simulations\GameMode</Filter>
     </ClInclude>
     <ClInclude Include="GameTextBox.hpp">
-      <Filter>Gameplay\GameMode</Filter>
+      <Filter>Simulations\GameMode</Filter>
     </ClInclude>
     <ClInclude Include="GameHeatMap.hpp">
-      <Filter>Gameplay\GameMode</Filter>
+      <Filter>Simulations\GameMode</Filter>
+    </ClInclude>
+    <ClInclude Include="GameNoise2D.hpp">
+      <Filter>Simulations\GameMode</Filter>
+    </ClInclude>
+    <ClInclude Include="GameNoise3D.hpp">
+      <Filter>Simulations\GameMode</Filter>
+    </ClInclude>
+    <ClInclude Include="Player.hpp">
+      <Filter>Simulations\GameHandler</Filter>
+    </ClInclude>
+    <ClInclude Include="GameImGUI.hpp">
+      <Filter>Simulations\GameMode</Filter>
+    </ClInclude>
+    <ClInclude Include="HotbarSystem.hpp">
+      <Filter>Simulations\HotbarSystem</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

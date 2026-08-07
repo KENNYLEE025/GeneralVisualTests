@@ -11,6 +11,8 @@ GameTextures::GameTextures()
 {
 	Game::InitializeCameras();
 	InitializeTextures();
+	g_engine->m_input->SetCursorMode(CursorMode::POINTER);
+
 }
 
 //-------------------------------------------------------------------------
@@ -56,22 +58,22 @@ void GameTextures::UpdateTexture([[maybe_unused]] float deltaSeconds)
 
 	// Get keyboard input in preparation to move the next texture
 	// y coord movement is reversed
-	if (g_engine->m_input->wasKeyJustPressed('W'))
+	if (g_engine->m_input->WasKeyJustPressed('W'))
 	{
 		currentToNextCoords.y -= 1;
 		keyPressed = true;
 	}
-	if (g_engine->m_input->wasKeyJustPressed('S'))
+	if (g_engine->m_input->WasKeyJustPressed('S'))
 	{
 		currentToNextCoords.y += 1;
 		keyPressed = true;
 	}
-	if (g_engine->m_input->wasKeyJustPressed('A'))
+	if (g_engine->m_input->WasKeyJustPressed('A'))
 	{
 		currentToNextCoords.x -= 1;
 		keyPressed = true;
 	}
-	if (g_engine->m_input->wasKeyJustPressed('D'))
+	if (g_engine->m_input->WasKeyJustPressed('D'))
 	{
 		currentToNextCoords.x += 1;
 		keyPressed = true;

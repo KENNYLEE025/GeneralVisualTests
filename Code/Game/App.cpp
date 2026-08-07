@@ -17,6 +17,7 @@ App::App()
 	EngineConfig config;
 	config.m_windowConfig.m_clientAspect = 2.f;
 	config.m_windowConfig.m_windowTitle = "General Visual Sandbox";
+	config.m_imguiConfig.m_isEnabled = true;
 
 	g_engine = new Engine(config);
 	m_game = m_game->CreateNewGameOfType(m_gamemode);
@@ -84,13 +85,14 @@ bool App::IsQuitting() const
 void App::Update(float deltaSeconds)
 {
 	UpdateInputFromKeyboard(deltaSeconds);
+	if (g_engine->m_console->GetMode() == OPEN_FULL)	return;		//TODO: Frozen Update if dev console is open
 	m_game->Update(deltaSeconds);
 }
 
 //-------------------------------------------------------------------------
 void App::UpdateGamemodeFromKeyboard([[maybe_unused]] float deltaSeconds)
 {
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_F6))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_F6))
 	{
 		m_gamemode = static_cast<GameMode>((m_gamemode + NUM_GAMEMODES - 1) % NUM_GAMEMODES);
 		if (m_game)
@@ -104,7 +106,7 @@ void App::UpdateGamemodeFromKeyboard([[maybe_unused]] float deltaSeconds)
 		}
 	}
 
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_F7))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_F7))
 	{
 		m_gamemode = static_cast<GameMode>((m_gamemode + NUM_GAMEMODES + 1) % NUM_GAMEMODES);
 		if (m_game)
@@ -125,29 +127,35 @@ void App::Render() const
 	Rgba8 clearColor{ 0 , 0 , 0, 255 };				
 	g_engine->m_renderer->ClearScreen(clearColor);
 	m_game->Render();
+
+	if (g_engine->m_console->GetMode() == OPEN_FULL)
+	{
+		AABB2 cameraScreen = AABB2(Vec2::ZERO, m_game->m_screenCamera->GetOrthoTopRight());
+		g_engine->m_console->Render(cameraScreen);
+	}
 }
 
 //-------------------------------------------------------------------------
 void App::UpdateInputFromKeyboard(float deltaSeconds)
 {
-	m_isSlowMo = g_engine->m_input->isKeyDown('T');
+	m_isSlowMo = g_engine->m_input->IsKeyDown('T');
 
-	if (g_engine->m_input->wasKeyJustPressed('P'))			
+	if (g_engine->m_input->WasKeyJustPressed('P'))			
 	{
 		m_isPaused = !m_isPaused;
 	}
-	if (g_engine->m_input->wasKeyJustPressed('O'))			
+	if (g_engine->m_input->WasKeyJustPressed('O'))			
 	{ 
 		m_isPaused = false;
 		m_pauseAfterNextUpdate = true;
 	}
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_F8))			
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_F8))			
 	{
 		delete m_game;
 		m_game = nullptr;
 		m_game = m_game->CreateNewGameOfType(GAMEMODE_SPRITE_ANIMS);
 	}
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_ESC))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_ESC) && !m_isImGuiEnabled)
 	{
 		g_app->SetIsQuitting();
 	}

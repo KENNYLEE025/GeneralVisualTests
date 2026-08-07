@@ -12,6 +12,8 @@ GameTextBox::GameTextBox()
 	Game::InitializeCameras();
 	InitializeTextures();
 	InitializeTextBox();
+	g_engine->m_input->SetCursorMode(CursorMode::POINTER);
+
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -49,10 +51,10 @@ void GameTextBox::Update(float deltaSeconds)
 void GameTextBox::UpdateTextBoxPositionFromInput([[maybe_unused]] float deltaSeconds)
 {
 	// WASD - Bottom Left Point of Textbox to be moved
-	bool canBottomLeftPointMoveUp		= g_engine->m_input->isKeyDown('W') && !IsTextBoxTooSmall(m_bottomLeftTextBoxCorner.y, m_topRightTextBoxCorner.y);
-	bool canBottomLeftPointMoveRight	= g_engine->m_input->isKeyDown('D') && !IsTextBoxTooSmall(m_bottomLeftTextBoxCorner.x, m_topRightTextBoxCorner.x);
-	bool canBottomLeftPointMoveLeft		= g_engine->m_input->isKeyDown('A');
-	bool canBottomLeftPointMoveDown		= g_engine->m_input->isKeyDown('S');
+	bool canBottomLeftPointMoveUp		= g_engine->m_input->IsKeyDown('W') && !IsTextBoxTooSmall(m_bottomLeftTextBoxCorner.y, m_topRightTextBoxCorner.y);
+	bool canBottomLeftPointMoveRight	= g_engine->m_input->IsKeyDown('D') && !IsTextBoxTooSmall(m_bottomLeftTextBoxCorner.x, m_topRightTextBoxCorner.x);
+	bool canBottomLeftPointMoveLeft		= g_engine->m_input->IsKeyDown('A');
+	bool canBottomLeftPointMoveDown		= g_engine->m_input->IsKeyDown('S');
 
 	if (canBottomLeftPointMoveLeft)		m_bottomLeftTextBoxCorner.x -= TEXTBOX_MOVE_SPEED * deltaSeconds;
 	if (canBottomLeftPointMoveRight)	m_bottomLeftTextBoxCorner.x += TEXTBOX_MOVE_SPEED * deltaSeconds;
@@ -60,10 +62,10 @@ void GameTextBox::UpdateTextBoxPositionFromInput([[maybe_unused]] float deltaSec
 	if (canBottomLeftPointMoveDown)		m_bottomLeftTextBoxCorner.y -= TEXTBOX_MOVE_SPEED * deltaSeconds;
 
 	// IJKL - Top Right Point of Textbox to be moved
-	bool canTopRightPointMoveUp			= g_engine->m_input->isKeyDown('I');
-	bool canTopRightPointMoveRight		= g_engine->m_input->isKeyDown('L');
-	bool canTopRightPointMoveLeft		= g_engine->m_input->isKeyDown('J') && !IsTextBoxTooSmall(m_bottomLeftTextBoxCorner.x, m_topRightTextBoxCorner.x);
-	bool canTopRightPointMoveDown		= g_engine->m_input->isKeyDown('K') && !IsTextBoxTooSmall(m_bottomLeftTextBoxCorner.y, m_topRightTextBoxCorner.y);
+	bool canTopRightPointMoveUp			= g_engine->m_input->IsKeyDown('I');
+	bool canTopRightPointMoveRight		= g_engine->m_input->IsKeyDown('L');
+	bool canTopRightPointMoveLeft		= g_engine->m_input->IsKeyDown('J') && !IsTextBoxTooSmall(m_bottomLeftTextBoxCorner.x, m_topRightTextBoxCorner.x);
+	bool canTopRightPointMoveDown		= g_engine->m_input->IsKeyDown('K') && !IsTextBoxTooSmall(m_bottomLeftTextBoxCorner.y, m_topRightTextBoxCorner.y);
 
 	if (canTopRightPointMoveLeft)		m_topRightTextBoxCorner.x -= TEXTBOX_MOVE_SPEED * deltaSeconds;
 	if (canTopRightPointMoveRight)		m_topRightTextBoxCorner.x += TEXTBOX_MOVE_SPEED * deltaSeconds;
@@ -71,7 +73,7 @@ void GameTextBox::UpdateTextBoxPositionFromInput([[maybe_unused]] float deltaSec
 	if (canTopRightPointMoveDown)		m_topRightTextBoxCorner.y -= TEXTBOX_MOVE_SPEED * deltaSeconds;
 
 	// Left / Right Mouse Button - Bottom Left / Top Right of Textbox to be moved
-	if (g_engine->m_input->isKeyDown(KEYCODE_LEFT_MOUSE_BUTTON))
+	if (g_engine->m_input->IsKeyDown(KEYCODE_LEFT_MOUSE_BUTTON))
 	{
 		AABB2 screenBox = AABB2(m_screenCamera->GetOrthoBottomLeft(), m_screenCamera->GetOrthoTopRight());
 		Vec2 mousePos = g_engine->m_window->GetNormalizedMouseUV();
@@ -86,7 +88,7 @@ void GameTextBox::UpdateTextBoxPositionFromInput([[maybe_unused]] float deltaSec
 			m_bottomLeftTextBoxCorner.y = m_topRightTextBoxCorner.y - MIN_TEXTBOX_SIZE;
 		}
 	}
-	if (g_engine->m_input->isKeyDown(KEYCODE_RIGHT_MOUSE_BUTTON))
+	if (g_engine->m_input->IsKeyDown(KEYCODE_RIGHT_MOUSE_BUTTON))
 	{
 		AABB2 screenBox = AABB2(m_screenCamera->GetOrthoBottomLeft(), m_screenCamera->GetOrthoTopRight());
 		Vec2 mousePos = g_engine->m_window->GetNormalizedMouseUV();
@@ -106,11 +108,11 @@ void GameTextBox::UpdateTextBoxPositionFromInput([[maybe_unused]] float deltaSec
 //-----------------------------------------------------------------------------------------------
 void GameTextBox::UpdateGameMode()
 {
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_RIGHTARROW))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_RIGHTARROW))
 	{
 		m_mode = static_cast<TextBoxMode>((m_mode + NUM_TEXTBOX_MODES + 1) % NUM_TEXTBOX_MODES);
 	}
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_LEFTARROW))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_LEFTARROW))
 	{
 		m_mode = static_cast<TextBoxMode>((m_mode + NUM_TEXTBOX_MODES - 1) % NUM_TEXTBOX_MODES);
 	}

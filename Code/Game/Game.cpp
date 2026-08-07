@@ -1,6 +1,9 @@
 ﻿#include "Game/Game.hpp"
 
 #include "Game/GameHeatMap.hpp"
+#include "Game/GameImGUI.hpp"
+#include "Game/GameNoise3D.hpp"
+#include "Game/GameNoise2D.hpp"
 #include "Game/GameSpriteAnims.hpp"
 #include "Game/GameTextures.hpp"
 #include "Game/GameTextBox.hpp"
@@ -32,6 +35,9 @@ Game* Game::CreateNewGameOfType(GameMode type)
 	case GAMEMODE_TEXTURES:		newGame = new GameTextures();		break;
 	case GAMEMODE_TEXTBOX:		newGame = new GameTextBox();		break;
 	case GAMEMODE_HEATMAP:		newGame = new GameHeatMap();		break;
+	case GAMEMODE_NOISE2D:		newGame = new GameNoise2D();		break;
+	case GAMEMODE_NOISE3D:		newGame = new GameNoise3D();		break;
+	case GAMEMODE_IMGUI:		newGame = new GameImGUI();			break;
 	default: newGame = new GameSpriteAnims();
 	}
 

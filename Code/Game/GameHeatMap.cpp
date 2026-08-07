@@ -11,6 +11,7 @@
 //-----------------------------------------------------------------------------------------------
 GameHeatMap::GameHeatMap()
 {
+	g_engine->m_input->SetCursorMode(CursorMode::POINTER);
 	m_canReloadMap = false;
 	InitializeHeatMapMode();
 	InitializeHeatMaps();
@@ -292,19 +293,19 @@ void GameHeatMap::ReloadHeatMapCheck()
 void GameHeatMap::MoveReferenceTile([[maybe_unused]] float deltaSeconds)
 {
 	IntVec2 direction = IntVec2(0, 0);
-	if (g_engine->m_input->wasKeyJustPressed('A'))
+	if (g_engine->m_input->WasKeyJustPressed('A'))
 	{
 		direction = IntVec2(-1, 0);
 	}
-	if (g_engine->m_input->wasKeyJustPressed('D'))
+	if (g_engine->m_input->WasKeyJustPressed('D'))
 	{
 		direction = IntVec2(1, 0);
 	}
-	if (g_engine->m_input->wasKeyJustPressed('W'))
+	if (g_engine->m_input->WasKeyJustPressed('W'))
 	{
 		direction = IntVec2(0, 1);
 	}
-	if (g_engine->m_input->wasKeyJustPressed('S'))
+	if (g_engine->m_input->WasKeyJustPressed('S'))
 	{
 		direction = IntVec2(0, -1);
 	}
@@ -352,11 +353,11 @@ std::vector<IntVec2> GameHeatMap::GetDefaultTiles() const
 //-----------------------------------------------------------------------------------------------
 void GameHeatMap::ModifyHeatMapFromInput([[maybe_unused]] float deltaSeconds)
 {	
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_MINUS))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_MINUS))
 	{
 		ModifyHeatMapSolidTileCount(-1);
 	}
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_PLUS))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_PLUS))
 	{
 		ModifyHeatMapSolidTileCount(1);
 	}
@@ -365,11 +366,11 @@ void GameHeatMap::ModifyHeatMapFromInput([[maybe_unused]] float deltaSeconds)
 //-----------------------------------------------------------------------------------------------
 void GameHeatMap::UpdateHeatMapRange([[maybe_unused]] float deltaSeconds)
 {
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_UPARROW))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_UPARROW))
 	{
 		m_maxHeatMapRange++;
 	}
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_DOWNARROW) && m_maxHeatMapRange > 1)
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_DOWNARROW) && m_maxHeatMapRange > 1)
 	{
 		m_maxHeatMapRange--;
 	}
@@ -378,7 +379,7 @@ void GameHeatMap::UpdateHeatMapRange([[maybe_unused]] float deltaSeconds)
 //-----------------------------------------------------------------------------------------------
 void GameHeatMap::RefreshHeatMapFromKeyboard([[maybe_unused]] float deltaSeconds)
 {
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_F3))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_F3))
 	{
 		m_canReloadMap = true;
 	}
@@ -387,7 +388,7 @@ void GameHeatMap::RefreshHeatMapFromKeyboard([[maybe_unused]] float deltaSeconds
 //-----------------------------------------------------------------------------------------------
 void GameHeatMap::ToggleGoalGenerationType([[maybe_unused]] float deltaSeconds)
 {
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_F1))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_F1))
 	{
 		m_goalGenerationType = static_cast<GoalTilesType>((m_goalGenerationType + NUM_GOALS_TYPE + 1) % NUM_GOALS_TYPE);
 		m_canReloadMap = true;
@@ -468,7 +469,7 @@ void GameHeatMap::RegenerateHeatMapFromTiles()
 //-----------------------------------------------------------------------------------------------
 void GameHeatMap::ToggleSolidGenerationType([[maybe_unused]] float deltaSeconds)
 {
-	if (g_engine->m_input->wasKeyJustPressed(KEYCODE_F2))
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_F2))
 	{
 		m_solidGenerationType = static_cast<SolidGenerationType>((m_solidGenerationType + NUM_SOLID_GENERATIONS + 1) % NUM_SOLID_GENERATIONS);
 		m_canReloadMap = true;

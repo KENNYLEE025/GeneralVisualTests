@@ -13,6 +13,8 @@ GameSpriteAnims::GameSpriteAnims()
 
 	float startingFPS = m_commonFPSValues[m_commonFPSIndex];
 	InitializeAnimationDefinitions(startingFPS);
+	g_engine->m_input->SetCursorMode(CursorMode::POINTER);
+
 }
 
 //-------------------------------------------------------------------------
@@ -77,12 +79,12 @@ void GameSpriteAnims::Update(float deltaSeconds)
 //-------------------------------------------------------------------------
 void GameSpriteAnims::UpdateFromInput([[maybe_unused]] float deltaSeconds)
 {
-	if (g_engine->m_input->wasKeyJustPressed('R'))
+	if (g_engine->m_input->WasKeyJustPressed('R'))
 	{
 		m_nonLoopSeconds = 0.f;
 	}
 
-	if (g_engine->m_input->wasKeyJustPressed('A'))
+	if (g_engine->m_input->WasKeyJustPressed('A'))
 	{
 		m_commonFPSIndex--;
 		if (m_commonFPSIndex < 0)
@@ -94,7 +96,7 @@ void GameSpriteAnims::UpdateFromInput([[maybe_unused]] float deltaSeconds)
 		InitializeAnimationDefinitions(startingFPS);
 	}
 	
-	if (g_engine->m_input->wasKeyJustPressed('D'))
+	if (g_engine->m_input->WasKeyJustPressed('D'))
 	{
 		m_commonFPSIndex++;
 		if (m_commonFPSIndex > 8)

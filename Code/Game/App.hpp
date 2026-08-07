@@ -39,7 +39,7 @@ public:
 	Game*		m_game = nullptr;
 	Camera*		m_worldCamera = nullptr;
 
-	GameMode	m_gamemode = GAMEMODE_SPRITE_ANIMS;
+	GameMode	m_gamemode = GAMEMODE_IMGUI;
 
 	bool		m_isQuitting = false;
 	bool		m_isPaused = false;
@@ -48,4 +48,6 @@ public:
 
 	float		m_timeLastFrame = 0.f;
 	float		m_timer = 0.f;
+
+	bool		m_isImGuiEnabled = false;
 };
