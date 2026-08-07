@@ -54,6 +54,35 @@ void GameImGUI::Update_ImGUI(float deltaSeconds)
 {
 	UNUSED(deltaSeconds);
 	g_app->m_isImGuiEnabled = true;
+
+	ImGuiStyle& style = ImGui::GetStyle();
+
+	// ImGuiCol_WindowBg          // Large dark purple dialog background
+	// ImGuiCol_TitleBg           // "Choose Schematic" title bar
+	// ImGuiCol_TitleBgActive
+	// ImGuiCol_FrameBg           // BLUE Search/File Name input bars
+	// ImGuiCol_FrameBgHovered
+	// ImGuiCol_FrameBgActive
+	// ImGuiCol_Header            // Selected file/folder row
+	// ImGuiCol_HeaderHovered
+	// ImGuiCol_HeaderActive
+	// ImGuiCol_Button            // Cancel, R, E, C:\, etc.
+	// ImGuiCol_ButtonHovered
+	// ImGuiCol_ButtonActive
+	
+	style.Colors[ImGuiCol_WindowBg]			= ConvertRgba8ToVec4(Rgba8(25, 25, 50, 255));
+	style.Colors[ImGuiCol_TitleBg]			= ConvertRgba8ToVec4(Rgba8(37, 37, 75, 255));
+	style.Colors[ImGuiCol_TitleBgActive]	= ConvertRgba8ToVec4(Rgba8(50, 50, 100, 255));
+	style.Colors[ImGuiCol_FrameBg]			= ConvertRgba8ToVec4(Rgba8(50, 50, 100, 255));
+	style.Colors[ImGuiCol_FrameBgHovered]	= ConvertRgba8ToVec4(Rgba8(100, 100, 100, 255));
+	style.Colors[ImGuiCol_FrameBgActive]	= ConvertRgba8ToVec4(Rgba8(75, 75, 75, 255));
+	style.Colors[ImGuiCol_Header]			= ConvertRgba8ToVec4(Rgba8(50, 50, 100, 255));
+	style.Colors[ImGuiCol_HeaderHovered]	= ConvertRgba8ToVec4(Rgba8(100, 100, 100, 255));
+	style.Colors[ImGuiCol_HeaderActive]		= ConvertRgba8ToVec4(Rgba8(75, 75, 75, 255));
+	style.Colors[ImGuiCol_Button]			= ConvertRgba8ToVec4(Rgba8(50, 50, 75, 255));
+	style.Colors[ImGuiCol_ButtonHovered]	= ConvertRgba8ToVec4(Rgba8(100, 100, 150, 255));
+	style.Colors[ImGuiCol_ButtonActive]		= ConvertRgba8ToVec4(Rgba8(75, 75, 130, 255));
+
 	Update_ImGUI_LocationTest(deltaSeconds);
 	Update_ImGUI_MainMenuBar();
 	Update_ImGUI_Hotbar();
@@ -62,6 +91,7 @@ void GameImGUI::Update_ImGUI(float deltaSeconds)
 	// Shows up if user selects option to open up a window
 	ImGui_ImportSchematicWindow();	// Shows up if File -> Import Schematic Window is activated; TODO: Be more consistent with boolean checks for this type of architecture
 	ImGui_SaveSchematicWindow();
+
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -300,11 +330,21 @@ void GameImGUI::Update_ImGUI_Log()
 	ImGui_SetNextWindowBounds(windowPosition, windowSize, layout);
 	
 	ImGui::Begin("Log", nullptr, flags);
-	for (int i = 0; i < (int)m_lineMessages.size(); i++)
+	ImGuiStyle& style = ImGui::GetStyle();
+
+	for (int i = 0; i < (int)m_logContext.size(); i++)
 	{
-		if (i >= (int)m_lineMessages.size())	break;
-		ImGui::TextWrapped(m_lineMessages[i].c_str());
+		std::string text = m_logContext[i].m_text;
+		switch (m_logContext[i].m_textTag)
+		{
+			case TEXT_MESSAGE:	style.Colors[ImGuiCol_Text] = ConvertRgba8ToVec4(Rgba8::GRAY);		break;
+			case TEXT_WARNING:	style.Colors[ImGuiCol_Text] = ConvertRgba8ToVec4(Rgba8::YELLOW);	break;
+			case TEXT_ERROR:	style.Colors[ImGuiCol_Text] = ConvertRgba8ToVec4(Rgba8::RED);		break;
+			default:			style.Colors[ImGuiCol_Text] = ConvertRgba8ToVec4(Rgba8::WHITE);		break;
+		}
+		ImGui::TextWrapped(text.c_str());
 	}
+	style.Colors[ImGuiCol_Text] = ConvertRgba8ToVec4(Rgba8::WHITE);
 	ImGui::End();
 }
 
@@ -412,19 +452,28 @@ void GameImGUI::ImGui_SetNextFileDialogBounds(Vec2 const& uiPosition, Vec2 const
 //-----------------------------------------------------------------------------------------------
 void GameImGUI::AddMessageToLog(std::string messageText)
 {
-	m_lineMessages.push_back(GetDateTimeAsString() + IM_GUI_MESSAGE + messageText);
+	LogContext context;
+	context.m_text = GetDateTimeAsString() + IM_GUI_MESSAGE + messageText;
+	context.m_textTag = TEXT_MESSAGE;
+	m_logContext.push_back(context);
 }
 
 //-----------------------------------------------------------------------------------------------
 void GameImGUI::AddWarningToLog(std::string warningText)
 {
-	m_lineMessages.push_back(GetDateTimeAsString() + IM_GUI_WARNING + warningText);
+	LogContext context;
+	context.m_text = GetDateTimeAsString() + IM_GUI_WARNING + warningText;
+	context.m_textTag = TEXT_WARNING;
+	m_logContext.push_back(context);
 }
 
 //-----------------------------------------------------------------------------------------------
 void GameImGUI::AddErrorToLog(std::string errorText)
 {
-	m_lineMessages.push_back(GetDateTimeAsString() + IM_GUI_ERROR + errorText);
+	LogContext context;
+	context.m_text = GetDateTimeAsString() + IM_GUI_ERROR + errorText;
+	context.m_textTag = TEXT_ERROR;
+	m_logContext.push_back(context);
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -540,9 +589,10 @@ void GameImGUI::ImGui_SaveLogs()
 			std::string rawMessage = "Output file name: " + fileName + " created";
 			AddMessageToLog(rawMessage);
 			hasFoundNewFileHeader = true;
-			for (int messageIndex = 0; messageIndex < (int)m_lineMessages.size(); messageIndex++)
+			for (int messageIndex = 0; messageIndex < (int)m_logContext.size(); messageIndex++)
 			{
-				file << m_lineMessages[messageIndex] << "\n";
+				std::string lineMessage = m_logContext[messageIndex].m_text;
+				file << lineMessage << "\n";
 			}
 		}
 	}
@@ -551,5 +601,16 @@ void GameImGUI::ImGui_SaveLogs()
 //-----------------------------------------------------------------------------------------------
 void GameImGUI::ImGui_ClearLogs() 
 {
-	m_lineMessages.clear();
+	m_logContext.clear();
+}
+
+//-----------------------------------------------------------------------------------------------
+ImVec4 GameImGUI::ConvertRgba8ToVec4(Rgba8 color)
+{
+	ImVec4 result;
+	result.x = RangeMapClamped((float)color.r, 0.f, 255.f, 0.f, 1.f);
+	result.y = RangeMapClamped((float)color.g, 0.f, 255.f, 0.f, 1.f);
+	result.z = RangeMapClamped((float)color.b, 0.f, 255.f, 0.f, 1.f);
+	result.w = RangeMapClamped((float)color.a, 0.f, 255.f, 0.f, 1.f);
+	return result;	
 }
