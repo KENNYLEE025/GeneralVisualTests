@@ -1,38 +1,74 @@
 #include "Game/GameImGUI.hpp"
 
+#include "Game/App.hpp"
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Core/EngineCommon.hpp"
 #include "Engine/Math/MathUtils.hpp"
 #include "Engine/Renderer/SimpleTriangleFont.hpp"
 
+#include <chrono>
+#include <fstream>
+#include <iomanip>
+#include <string>
+#include <sstream>
+#include <filesystem>
+
+//-----------------------------------------------------------------------------------------------
 GameImGUI::GameImGUI()
 {
 	g_engine->m_input->SetCursorMode(CursorMode::POINTER);
+	StartupFonts();
+	AddMessageToLog("This is the beginning of ImGUI Log");
 }
 
+//-----------------------------------------------------------------------------------------------
 GameImGUI::~GameImGUI()
 {
 }
 
+//-----------------------------------------------------------------------------------------------
+void GameImGUI::StartupFonts()
+{
+	float defaultFontSize = 20.f;
+	ImGuiIO& io = ImGui::GetIO();
+	m_regularFont = io.Fonts->AddFontFromFileTTF("Data/Fonts/Roboto 400.ttf", defaultFontSize);
+	m_boldFont = io.Fonts->AddFontFromFileTTF("Data/Fonts/Roboto Bold 700.ttf", defaultFontSize);
+	m_headingFont = io.Fonts->AddFontFromFileTTF("Data/Fonts/Roboto Bold 700.ttf", defaultFontSize);
+	if (m_regularFont)	io.FontDefault = m_regularFont;
+
+}
+
+//-----------------------------------------------------------------------------------------------
 void GameImGUI::Update(float deltaSeconds)
 {
-	if (m_canToggleImGUI)	Update_ImGUI(deltaSeconds);
+	if (m_canToggleImGUI)
+	{
+		Update_ImGUI(deltaSeconds);
+	}
+	g_app->m_isImGuiEnabled = m_canToggleImGUI ? true : false;
 	ToggleImGUI();
 }
 
+//-----------------------------------------------------------------------------------------------
 void GameImGUI::Update_ImGUI(float deltaSeconds)
 {
 	UNUSED(deltaSeconds);
+	g_app->m_isImGuiEnabled = true;
 	Update_ImGUI_LocationTest(deltaSeconds);
 	Update_ImGUI_MainMenuBar();
+	Update_ImGUI_Hotbar();
+	if (m_canShowLogGUI)	Update_ImGUI_Log();
 }
 
+//-----------------------------------------------------------------------------------------------
 void GameImGUI::Update_ImGUI_LocationTest(float deltaSeconds)
 {
-	ImGuiLayoutContext layout = GetImGuiLayoutContext(*m_screenCamera);
+	UNUSED(deltaSeconds);
+
+	ImGuiLayoutContext layout	= GetImGuiLayoutContext(*m_screenCamera);
 	Vec2 screenCameraDimensions = m_screenCamera->GetOrthoTopRight();
-	Vec2 windowPosition(0.f, 0.f);
-	Vec2 windowSize(screenCameraDimensions.x * 0.2f, screenCameraDimensions.y * 0.35f);
+	Vec2 windowPosition			= Vec2(0.f, m_screenCamera->GetOrthoTopRight().y);
+	Vec2 windowSize				= Vec2(screenCameraDimensions.x * 0.2f, screenCameraDimensions.y * 0.35f);
 
 	ImGuiWindowFlags flags = ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings;
 	ImGui_SetNextWindowBounds(windowPosition, windowSize, layout);
@@ -49,6 +85,7 @@ void GameImGUI::Update_ImGUI_LocationTest(float deltaSeconds)
 	ImGui::End();
 }
 
+//-----------------------------------------------------------------------------------------------
 void GameImGUI::Update_ImGUI_MainMenuBar()
 {
 	if (!ImGui::BeginMainMenuBar())	return;
@@ -56,31 +93,215 @@ void GameImGUI::Update_ImGUI_MainMenuBar()
 	Update_ImGUI_File();
 	Update_ImGUI_Edit();
 	Update_ImGUI_Tools();
+	Update_ImGUI_Window();
 	Update_ImGUI_Help();
 
 	ImGui::EndMainMenuBar();
 }
 
+//-----------------------------------------------------------------------------------------------
 void GameImGUI::Update_ImGUI_File()
 {
-	if (ImGui::BeginMenu("File"))		ImGui::EndMenu();
+	//ImGui::PushFont(m_boldFont);
+	if (ImGui::BeginMenu("File"))
+	{
+		if (ImGui::MenuItem("Save Selection"))
+		{
+			AddWarningToLog("Save Selection - Must use Save Selection As first");
+		}
+
+		if (ImGui::MenuItem("Save Selection As"))
+		{
+			AddMessageToLog("Save Selection As");
+		}
+
+		ImGui::Separator();
+
+		if (ImGui::MenuItem("Save Logs"))
+		{
+			AddMessageToLog("Saving Logs");
+			ImGui_SaveLogs();
+		}
+
+		if (ImGui::MenuItem("Save and Clear Logs"))
+		{
+			AddMessageToLog("Saving and Clearing Logs");
+			ImGui_SaveLogs();
+			ImGui_ClearLogs();
+		}
+
+		if (ImGui::MenuItem("Clear Logs"))
+		{
+			AddMessageToLog("Clearing Logs");
+			ImGui_ClearLogs();
+		}
+
+		ImGui::Separator();
+
+		if (ImGui::MenuItem("Import Schematic"))
+		{
+			AddMessageToLog("Import Schematic");
+		}
+		
+		ImGui::Separator();
+
+		if (ImGui::MenuItem("Close GUI"))
+		{
+			AddMessageToLog("Closed GUI");
+			m_canToggleImGUI = false;
+		}
+
+		if (ImGui::MenuItem("Close Program"))
+		{
+			//TODO: Add Confirm Quit
+			g_app->SetIsQuitting();
+		}
+		ImGui::EndMenu();
+	}
 }
 
+//-----------------------------------------------------------------------------------------------
 void GameImGUI::Update_ImGUI_Edit()
 {
-	if (ImGui::BeginMenu("Edit"))		ImGui::EndMenu();
+	if (ImGui::BeginMenu("Edit"))
+	{
+		ImGui::MenuItem("Undo");
+		ImGui::MenuItem("Redo");
+		ImGui::Separator();
+		ImGui::MenuItem("Copy");
+		ImGui::MenuItem("Paste");
+		ImGui::Separator();
+		ImGui::MenuItem("Rotate");
+		ImGui::MenuItem("Flip");
+		ImGui::MenuItem("Scale");
+		ImGui::MenuItem("Move");
+		ImGui::EndMenu();
+	}
 }
 
+//-----------------------------------------------------------------------------------------------
 void GameImGUI::Update_ImGUI_Tools()
 {
-	if (ImGui::BeginMenu("Tools"))		ImGui::EndMenu();
+	if (ImGui::BeginMenu("Tools"))
+	{
+		ImGui::MenuItem("Region Editor");
+		ImGui::MenuItem("Clipboard Viewer");
+		ImGui::EndMenu();
+	}
 }
 
+//-----------------------------------------------------------------------------------------------
+void GameImGUI::Update_ImGUI_Window()
+{
+	if (ImGui::BeginMenu("Window"))
+	{
+		ImGui::MenuItem("Edit History");
+		
+		if (ImGui::MenuItem("Log Info"))
+		{
+			m_canShowLogGUI = !m_canShowLogGUI;
+		}
+		
+		ImGui::EndMenu();
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
 void GameImGUI::Update_ImGUI_Help()
 {
-	if (ImGui::BeginMenu("Help"))		ImGui::EndMenu();
+	if (ImGui::BeginMenu("Help"))
+	{
+		ImGui::MenuItem("About");
+		ImGui::MenuItem("How to Use");
+		ImGui::EndMenu();
+	}
 }
 
+//-----------------------------------------------------------------------------------------------
+void GameImGUI::Update_ImGUI_Hotbar()
+{
+	ImGuiLayoutContext layout = GetImGuiLayoutContext(*m_screenCamera);
+
+	Vec2 cameraMins = m_screenCamera->GetOrthoBottomLeft();
+	Vec2 cameraMaxs = m_screenCamera->GetOrthoTopRight();
+	Vec2 cameraDimensions = cameraMaxs - cameraMins;
+
+	int const slotCount = 9;
+	float const buttonSize = 50.f;
+	float const spacing = 5.f;
+	float const horizontalPadding = 10.f;
+	float const verticalPadding = 8.f;
+	float const hotbarHeight = buttonSize + verticalPadding * 2.f;
+	float const totalSlotWidth = slotCount * buttonSize + (slotCount - 1) * spacing;
+
+	ImVec2 hotbarPixelSize = ImVec2(totalSlotWidth + horizontalPadding * 2.f, hotbarHeight);
+	
+	float hotbarPositionX = layout.m_viewportPosition.x + (layout.m_viewportDimensions.x - hotbarPixelSize.x) * 0.5f;
+	float hotbarPositionY = layout.m_viewportPosition.y + layout.m_viewportDimensions.y - hotbarPixelSize.y - 10.f;
+	ImVec2 hotbarPixelPosition = ImVec2(hotbarPositionX, hotbarPositionY);
+
+	ImGui::SetNextWindowPos(hotbarPixelPosition, ImGuiCond_Always);
+	ImGui::SetNextWindowSize(hotbarPixelSize, ImGuiCond_Always);
+
+	ImGuiWindowFlags flags =
+		ImGuiWindowFlags_NoDecoration |
+		ImGuiWindowFlags_NoMove |
+		ImGuiWindowFlags_NoSavedSettings |
+		ImGuiWindowFlags_NoFocusOnAppearing |
+		ImGuiWindowFlags_NoNav |
+		ImGuiWindowFlags_NoBringToFrontOnFocus;
+
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.f);
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.f);
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(horizontalPadding, verticalPadding));
+	ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(spacing, 0.f));
+
+	if (ImGui::Begin("Hotbar", nullptr, flags))
+	{
+		for (int slotIndex = 0; slotIndex < slotCount; ++slotIndex)
+		{
+			if (slotIndex > 0)
+			{
+				ImGui::SameLine();
+			}
+
+			ImGui::PushID(slotIndex);
+
+			const char* buttonLabel = Stringf("%i", slotIndex + 1).c_str();
+			if (ImGui::Button(buttonLabel, ImVec2(buttonSize, buttonSize)))
+			{
+				// Select hotbar slot here.
+			}
+
+			ImGui::PopID();
+		}
+	}
+
+	ImGui::End();
+	ImGui::PopStyleVar(4);
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameImGUI::Update_ImGUI_Log()
+{
+	ImGuiLayoutContext layout = GetImGuiLayoutContext(*m_screenCamera);
+	Vec2 screenCameraDimensions = m_screenCamera->GetOrthoTopRight();
+	Vec2 windowPosition = Vec2(m_screenCamera->GetOrthoTopRight().x * 0.75f, m_screenCamera->GetOrthoTopRight().y);
+	Vec2 windowSize = Vec2(screenCameraDimensions.x * 0.25f, screenCameraDimensions.y * 0.35f);
+
+	ImGuiWindowFlags flags = ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings;
+	ImGui_SetNextWindowBounds(windowPosition, windowSize, layout);
+	
+	ImGui::Begin("Log", nullptr, flags);
+	for (int i = 0; i < (int)m_lineMessages.size(); i++)
+	{
+		if (i >= (int)m_lineMessages.size())	break;
+		ImGui::TextWrapped(m_lineMessages[i].c_str());
+	}
+	ImGui::End();
+}
+
+//-----------------------------------------------------------------------------------------------
 void GameImGUI::Render() const
 {
 	g_engine->m_renderer->BeginCamera(*m_screenCamera);
@@ -88,33 +309,41 @@ void GameImGUI::Render() const
 	g_engine->m_renderer->EndCamera(*m_screenCamera);
 }
 
+//-----------------------------------------------------------------------------------------------
 void GameImGUI::RenderUI() const
 {
 	std::vector<Vertex> uiTextVerts;
 	float const fontSize = 20.f;
 
-	AddVertsForTextTriangles2D(uiTextVerts, "GameMode: Game Im", Vec2(20.f, 770.f), fontSize, Rgba8::CYAN);
+	AddVertsForTextTriangles2D(uiTextVerts, "GameMode: Game ImGui", Vec2(20.f, 770.f), fontSize, Rgba8::CYAN);
 	AddVertsForTextTriangles2D(uiTextVerts, "F6/F7 for Prev/Next: Switch GameMode", Vec2(20.f, 740.f), fontSize, Rgba8(0, 255, 0, 127));
 
 	g_engine->m_renderer->BindTexture(nullptr);
 	g_engine->m_renderer->DrawVertexArray((int)uiTextVerts.size(), uiTextVerts.data());
 }
 
+//-----------------------------------------------------------------------------------------------
 void GameImGUI::ToggleImGUI()
 {
 	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_F1))
 	{
 		m_canToggleImGUI = !m_canToggleImGUI;
-		
+	}
+	if (g_engine->m_input->WasKeyJustPressed(KEYCODE_ESC) && g_app->m_isImGuiEnabled)
+	{
+		g_engine->m_input->HandleKeyReleased(KEYCODE_ESC);
+		m_canToggleImGUI = false;
 	}
 }
 
+//-----------------------------------------------------------------------------------------------
 void GameImGUI::ImGui_SetNextWindowBounds(Vec2 const& uiPosition, Vec2 const& uiSize, ImGuiLayoutContext const& layout)
 {
 	ImGui::SetNextWindowPos(ConvertUIPositionToImGui(uiPosition, layout), ImGuiCond_Always);
 	ImGui::SetNextWindowSize(ConvertUISizeToImGui(uiSize, layout), ImGuiCond_Always);
 }
 
+//-----------------------------------------------------------------------------------------------
 ImGuiLayoutContext GameImGUI::GetImGuiLayoutContext(Camera const& screenCamera)
 {
 	// Get Dimensions of ImGUI Viewport
@@ -134,26 +363,111 @@ ImGuiLayoutContext GameImGUI::GetImGuiLayoutContext(Camera const& screenCamera)
 	return context;
 }
 
+//-----------------------------------------------------------------------------------------------
 ImVec2 GameImGUI::ConvertUIPositionToImGui(Vec2 const& uiPosition, ImGuiLayoutContext const& context)
 {
-	float xMins_In = context.m_uiMins.x;
-	float xMaxs_In = context.m_uiMins.x + context.m_uiDimensions.x;
-	float xMins_Out = context.m_viewportPosition.x;
-	float xMaxs_Out = context.m_viewportPosition.x + context.m_viewportDimensions.x;
-	
-	float yMins_In = context.m_uiMins.y;
-	float yMaxs_In = context.m_uiMins.y + context.m_uiDimensions.y;
-	float yMins_Out = context.m_viewportPosition.y;
-	float yMaxs_Out = context.m_viewportPosition.y + context.m_viewportDimensions.y;
+	float xMinsIn = context.m_uiMins.x;
+	float xMaxsIn = context.m_uiMins.x + context.m_uiDimensions.x;
+	float xMinsOut = context.m_viewportPosition.x;
+	float xMaxsOut = context.m_viewportPosition.x + context.m_viewportDimensions.x;
 
-	float x = RangeMapClamped(uiPosition.x, xMins_In, xMaxs_In, xMins_Out, xMaxs_Out);
-	float y = RangeMapClamped(uiPosition.y, yMins_In, yMaxs_In, yMins_Out, yMaxs_Out);
+	float yMinsIn = context.m_uiMins.y;
+	float yMaxsIn = context.m_uiMins.y + context.m_uiDimensions.y;
+	float yMinsOut = context.m_viewportPosition.y;
+	float yMaxsOut = context.m_viewportPosition.y + context.m_viewportDimensions.y;
+
+	float x = RangeMapClamped(uiPosition.x, xMinsIn, xMaxsIn, xMinsOut, xMaxsOut);
+	float y = RangeMapClamped(uiPosition.y, yMinsIn, yMaxsIn, yMaxsOut, yMinsOut);
+
 	return ImVec2(x, y);
 }
 
+//-----------------------------------------------------------------------------------------------
 ImVec2 GameImGUI::ConvertUISizeToImGui(Vec2 const& uiSize, ImGuiLayoutContext const& context)
 {
 	float x = (uiSize.x / context.m_uiDimensions.x) * context.m_viewportDimensions.x;
 	float y = (uiSize.y / context.m_uiDimensions.y) * context.m_viewportDimensions.y;
 	return ImVec2(x, y);
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameImGUI::AddMessageToLog(std::string messageText)
+{
+	m_lineMessages.push_back(GetDateTimeAsString() + IM_GUI_MESSAGE + messageText);
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameImGUI::AddWarningToLog(std::string warningText)
+{
+	m_lineMessages.push_back(GetDateTimeAsString() + IM_GUI_WARNING + warningText);
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameImGUI::AddErrorToLog(std::string errorText)
+{
+	m_lineMessages.push_back(GetDateTimeAsString() + IM_GUI_ERROR + errorText);
+}
+
+//-----------------------------------------------------------------------------------------------
+std::string GameImGUI::GetDateTimeAsString() const
+{
+	std::chrono::system_clock::time_point currentTime = std::chrono::system_clock::now();
+	std::time_t currentTimeT = std::chrono::system_clock::to_time_t(currentTime);
+
+	std::tm localTime = {};
+	localtime_s(&localTime, &currentTimeT);
+
+	std::ostringstream formattedTime;
+	formattedTime << std::put_time(&localTime, "[ %Y-%m-%d | %H:%M:%S ]");
+
+	return formattedTime.str();
+}
+
+//-----------------------------------------------------------------------------------------------
+std::string GameImGUI::GetDateAsString() const
+{
+	std::chrono::system_clock::time_point currentTime = std::chrono::system_clock::now();
+	std::time_t currentTimeT = std::chrono::system_clock::to_time_t(currentTime);
+
+	std::tm localTime = {};
+	localtime_s(&localTime, &currentTimeT);
+
+	std::ostringstream formattedDate;
+	formattedDate << std::put_time(&localTime, "%Y-%m-%d");
+
+	return formattedDate.str();
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameImGUI::ImGui_SaveLogs()
+{
+	int logNumberOfToday = 0;
+	bool hasFoundNewFileHeader = false;
+	while (!hasFoundNewFileHeader)
+	{
+		std::string fileName = ("Data/Logs/" + GetDateAsString() + "_" + std::to_string(logNumberOfToday) + ".txt");
+		if (std::filesystem::exists(fileName))
+		{
+			std::string rawMessage = "Output file name: " + fileName + " is taken";
+			AddMessageToLog(rawMessage);
+			logNumberOfToday++;
+		}
+		else
+		{
+			std::ofstream file(fileName.c_str(), std::ios::app);
+			std::string rawMessage = "Output file name: " + fileName + " created";
+			AddMessageToLog(rawMessage);
+			hasFoundNewFileHeader = true;
+			for (int messageIndex = 0; messageIndex < (int)m_lineMessages.size(); messageIndex++)
+			{
+				file << m_lineMessages[messageIndex] << "\n";
+			}
+		}
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void GameImGUI::ImGui_ClearLogs() 
+{
+	m_lineMessages.clear();
 }
